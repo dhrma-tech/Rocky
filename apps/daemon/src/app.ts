@@ -517,10 +517,20 @@ export function createApp({
     if (!fs.existsSync(file))
       return c.json({ error: "blob missing on disk", code: "NOT_FOUND" }, 404);
     const size = fs.statSync(file).size;
+    const mime = doc.mime ?? "application/octet-stream";
+    // A stored file is untrusted content served from Rocky's own origin. The sandbox gives a
+    // page opened here an opaque origin with no scripts, so a saved HTML file can't call the
+    // API with the user's cookie; HTML and SVG download instead of rendering at all.
+    const active = /^(text\/html|application\/xhtml|image\/svg|text\/xml|application\/xml)/i.test(
+      mime,
+    );
     const headers: Record<string, string> = {
-      "content-type": doc.mime ?? "application/octet-stream",
+      "content-type": mime,
       "accept-ranges": "bytes",
       "cache-control": "private, max-age=3600",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "sandbox; default-src 'none'; img-src 'self'; media-src 'self'",
+      ...(active ? { "content-disposition": "attachment" } : {}),
     };
     const m = /^bytes=(\d*)-(\d*)$/.exec(c.req.header("range") ?? "");
     if (m && (m[1] || m[2])) {
