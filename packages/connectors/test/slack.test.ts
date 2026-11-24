@@ -1,6 +1,6 @@
 import { createHttp, type ExecContext } from "@rocky/connector-sdk";
 import { memorySecrets, replay, runSync } from "@rocky/connector-sdk/testing";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { permalink, plainText, slackConnector as slack } from "../src/slack/index.ts";
 
 // Hand-built from the Web API reference (docs.slack.dev, 2026-10-07); fixture-only until a
@@ -57,6 +57,13 @@ function common(oldest: string, history: unknown[], extra: Parameters<typeof rep
 }
 
 describe("Slack sync", () => {
+  // The sync clamps to now - backfillDays; pin the clock so the fixture dates stay inside it.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2026-10-08T00:00:00Z"));
+  });
+  afterAll(() => vi.useRealTimers());
+
   it("one document per channel-day, replies after their parent, permalinks per message", async () => {
     const since = Date.parse("2026-10-01T00:00:00Z");
     const r = common(
