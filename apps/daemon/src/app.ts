@@ -41,6 +41,7 @@ import {
   listConversations,
   listWatchedFolders,
   loadPolicy,
+  localVerifiedAsk,
   meetingSegments,
   type Resolve,
   type Runtime,
@@ -228,6 +229,7 @@ export function createApp({
       embedder: rt.embedder,
       config: () => rt.config,
       version: VERSION,
+      ask: localVerifiedAsk(rt),
       agent: agentGateway({ db: rt.db, actions: rt.actions, registry: rt.registry }, agent),
     }).fetch(c.req.raw) as Promise<Response>;
   });
@@ -731,6 +733,7 @@ export function createApp({
     embedder: rt.embedder,
     config: () => rt.config,
     version: VERSION,
+    ask: localVerifiedAsk(rt),
   });
   api.all("/mcp", auth.localOnly(), (c) => mcp.fetch(c.req.raw));
   registerNotebookRoutes(api, { rt, poke, body });

@@ -274,3 +274,13 @@ function toResult(
       }
     : { answer: v.answer, notFound: false, closestMatches: [], ...base };
 }
+
+/**
+ * Roadmap D3 (D-077): the verified Ask for other tools (MCP `ask_verified`). Always on this
+ * computer (a local-only scope), never offering the cloud: an MCP client can't see or accept an
+ * outbound preview. Background origin, so the gate treats it like any system task.
+ */
+export function localVerifiedAsk(deps: Pick<AskDeps, "db" | "router" | "embedder">) {
+  return (question: string) =>
+    ask({ ...deps, origin: "system" }, { question, route: "local", scope: { localOnly: true } });
+}

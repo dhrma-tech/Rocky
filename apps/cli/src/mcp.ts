@@ -3,6 +3,7 @@ import {
   authenticateAgent,
   keychainSecrets,
   loadAppConfig,
+  localVerifiedAsk,
   openRuntime,
   resolveDataDir,
 } from "@rocky/core";
@@ -46,6 +47,7 @@ export async function mcpCommand(opts: {
     db: rt.db,
     embedder: rt.embedder,
     ...(gateway ? { agent: gateway } : {}),
+    ask: localVerifiedAsk(rt),
     // Re-read per call: a localOnly switch made in the daemon applies here too.
     config: () => {
       try {

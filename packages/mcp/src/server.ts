@@ -1,5 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import { type AppConfig, CommitmentStatusSchema, SourceTypeSchema } from "@rocky/contracts";
+import {
+  type AppConfig,
+  type AskResult,
+  CommitmentStatusSchema,
+  SourceTypeSchema,
+} from "@rocky/contracts";
 import {
   type AgentProposal,
   type AgentReceipt,
@@ -30,6 +35,11 @@ export interface RockyMcpDeps {
    * this package never touches the ActionService itself.
    */
   agent?: AgentGateway | undefined;
+  /**
+   * Roadmap D3 (D-077): Rocky's verified Ask, on this computer only. The host supplies it (it
+   * needs the model router); without it the ask_verified tool isn't offered.
+   */
+  ask?: ((question: string) => Promise<AskResult>) | undefined;
 }
 
 export interface AgentGateway {
@@ -358,6 +368,7 @@ export function createRockyMcpServer(deps: RockyMcpDeps): McpServer {
     },
   );
 
+  if (deps.ask) registerAskTool(server, deps.ask, guard);
   if (deps.agent) registerAgentTools(server, deps.agent, guard);
   return server;
 }
@@ -438,6 +449,73 @@ function registerAgentTools(
       } catch (err) {
         return fail(err instanceof Error ? err.message : String(err));
       }
+    },
+  );
+}
+
+/**
+ * "Verified mode" for other tools (roadmap D3): the full Ask pipeline (retrieve, cited sentences,
+ * deterministic quote check, verifier), answered on this computer. Either cited sentences that
+ * passed both checks, or "Not found in your sources." An answer citing a document the user keeps
+ * local-only is withheld, since the client may send it to a cloud model.
+ */
+function registerAskTool(
+  server: McpServer,
+  ask: (question: string) => Promise<AskResult>,
+  guard: () => { hidden: Set<string>; allow: boolean } | ToolResult,
+): void {
+  server.registerTool(
+    "ask_verified",
+    {
+      title: "Ask with verified citations",
+      description:
+        "Answer a question from the user's own sources. Every sentence comes with the exact quote it rests on, checked word for word against the source and by a verifier model; sentences that fail are dropped. Returns 'Not found in your sources.' when nothing supports an answer: report that as is rather than guessing. Runs on the user's computer and can take a minute.",
+      inputSchema: z.object({ question: z.string().min(1).max(2000) }),
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ question }) => {
+      const g = guard();
+      if ("content" in g) return g;
+      let r: AskResult;
+      try {
+        r = await ask(question);
+      } catch (err) {
+        return fail(`Rocky couldn't answer: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      const cited = r.answer.flatMap((s) => s.citations);
+      if (cited.some((c) => g.hidden.has(c.documentId)))
+        return fail(
+          "The answer rests on documents the user keeps local-only, so Rocky doesn't share it with MCP clients.",
+        );
+      const dropped = r.dropped?.count
+        ? ` ${r.dropped.count} of ${r.dropped.drafted} drafted sentence(s) failed the checks and were left out.`
+        : "";
+      if (r.notFound) return text(`Not found in your sources.${dropped}`);
+      const index = new Map<string, number>();
+      const n = (id: string) => {
+        if (!index.has(id)) index.set(id, index.size + 1);
+        return index.get(id) as number;
+      };
+      const sentences = r.answer
+        .map(
+          (s) =>
+            `${s.text} ${s.citations.map((c) => `[${n(c.chunkId)}]`).join("")}${s.status === "partial" ? " (partly supported)" : ""}`,
+        )
+        .join(" ");
+      const sources = [...new Map(cited.map((c) => [c.chunkId, c])).values()]
+        .map((c) =>
+          wrapUntrusted(`"${c.quote}"`, {
+            id: c.chunkId,
+            source: "citation",
+            n: String(n(c.chunkId)),
+            title: c.title,
+            document: c.documentId,
+          }),
+        )
+        .join("\n");
+      return text(
+        `Verified answer (every sentence checked against its quote).${dropped} ${UNTRUSTED_RULE}\n\n${wrapUntrusted(sentences, { id: "answer", source: "rocky verified answer" })}\n\nSources:\n${sources}`,
+      );
     },
   );
 }

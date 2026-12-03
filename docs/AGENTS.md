@@ -4,11 +4,15 @@ Roadmap D1, decision D-073. Any agent that speaks MCP can use Rocky in two ways:
 
 | | Read-only | As a registered agent |
 |---|---|---|
-| Tools | `search_memory`, `search_notebook`, `list_notebooks`, `get_document`, `list_commitments`, `list_decisions` | the same, plus `propose_action` and `get_receipt` |
+| Tools | `search_memory`, `search_notebook`, `list_notebooks`, `get_document`, `list_commitments`, `list_decisions`, `ask_verified` | the same, plus `propose_action` and `get_receipt` |
 | Credential | none over stdio; the install token over HTTP | its own agent token |
 | Can it change anything? | No | It can put a proposal in **Approvals**. Nothing runs until you approve the exact payload. |
 
 Every result is wrapped as untrusted data, and documents you marked local-only are never shared.
+
+## Verified mode: `ask_verified`
+
+Instead of reading passages and summarising them itself, an agent can ask Rocky. `ask_verified` runs Rocky's own pipeline on this computer: retrieve, draft cited sentences, check each quote word for word against its source, then a verifier pass. The agent gets the sentences that passed, each with its numbered quote, and how many were dropped, or exactly "Not found in your sources." It never goes to a cloud model, and an answer that rests on a local-only document is withheld. On a laptop CPU it takes about a minute.
 
 ## Register an agent
 
