@@ -21,7 +21,7 @@ import {
 
 export const COMMITMENT_DEDUP_JACCARD = 0.7;
 const AUTO_TITLE = /^(Meeting|Lecture) \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
-const UNKNOWN_OWNER = /^(unknown|someone|nobody|n\/a|none|others?|speaker \d*)$/i;
+export const UNKNOWN_OWNER = /^(unknown|someone|nobody|n\/a|none|others?|speaker \d*)$/i;
 
 export interface UnderstandDeps {
   db: Db;
@@ -77,7 +77,7 @@ function loadSegments(db: Db, meetingId: string): Seg[] {
  * Resolves an extracted owner to an entity. "me" from the remote channel is someone else saying
  * "I", so it can't be the user; unknown owners stay null rather than inventing a person.
  */
-function ownerId(db: Db, owner: string | null, channel: Channel | null): string | null {
+export function ownerId(db: Db, owner: string | null, channel: Channel | null): string | null {
   const name = owner?.trim();
   if (!name || UNKNOWN_OWNER.test(name)) return null;
   const id = resolveEntity(db, { name });

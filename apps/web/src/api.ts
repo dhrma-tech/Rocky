@@ -270,6 +270,8 @@ export interface Settings {
   notifications: NotificationPrefs;
   /** Roadmap A11: sites a web capture never loads. */
   web: { blockedHosts: string[] };
+  /** Roadmap D6: also find commitments in mail and chats. */
+  understanding: { messages: boolean };
   dataDir: string;
   secrets: Record<string, boolean>;
 }
@@ -395,10 +397,17 @@ export const api = {
   retryMeeting: (id: string) =>
     call<{ jobId: string }>(`/meetings/${id}/retry`, { method: "POST" }),
   deleteMeeting: (id: string) => call<unknown>(`/meetings/${id}`, { method: "DELETE" }),
-  commitments: (f: { status?: CommitmentStatus | undefined; owner?: string | undefined } = {}) => {
+  commitments: (
+    f: {
+      status?: CommitmentStatus | undefined;
+      owner?: string | undefined;
+      direction?: "mine" | "owed" | undefined;
+    } = {},
+  ) => {
     const q = new URLSearchParams();
     if (f.status) q.set("status", f.status);
     if (f.owner) q.set("owner", f.owner);
+    if (f.direction) q.set("direction", f.direction);
     return call<{ commitments: Commitment[] }>(`/commitments${q.size ? `?${q}` : ""}`);
   },
   patchCommitment: (id: string, patch: CommitmentPatch) =>

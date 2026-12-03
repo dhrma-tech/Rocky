@@ -459,6 +459,7 @@ const SETTINGS = {
     telegram: { enabled: false, userIds: [], approveLowRiskInChat: false, details: false },
   },
   web: { blockedHosts: [] as string[] },
+  understanding: { messages: false },
   dataDir: "E:/RockyData",
   secrets: {},
 };

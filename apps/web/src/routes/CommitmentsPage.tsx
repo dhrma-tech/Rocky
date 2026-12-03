@@ -215,13 +215,19 @@ export function CommitmentsPage() {
   const [tab, setTab] = useState<"commitments" | "decisions">("commitments");
   const [status, setStatus] = useState<CommitmentStatus | "">("open");
   const [owner, setOwner] = useState("");
+  const [direction, setDirection] = useState<"" | "mine" | "owed">("");
   const [due, setDue] = useState<Due>("any");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Citation | null>(null);
 
   const commitments = useQuery({
-    queryKey: ["commitments", status, owner],
-    queryFn: () => api.commitments({ status: status || undefined, owner: owner || undefined }),
+    queryKey: ["commitments", status, owner, direction],
+    queryFn: () =>
+      api.commitments({
+        status: status || undefined,
+        owner: owner || undefined,
+        direction: direction || undefined,
+      }),
     enabled: tab === "commitments",
   });
   const decisions = useQuery({
@@ -286,6 +292,17 @@ export function CommitmentsPage() {
                     ...STATUSES.map((s) => [s, STATUS_LABEL[s]] as [string, string]),
                   ]}
                 />
+                {/* Roadmap D6: who owes whom. */}
+                <Filter
+                  label="Who"
+                  value={direction}
+                  onChange={(v) => setDirection(v as "" | "mine" | "owed")}
+                  options={[
+                    ["", "Everyone"],
+                    ["mine", "I owe"],
+                    ["owed", "Owed to me"],
+                  ]}
+                />
                 <Filter
                   label="Owner"
                   value={owner}
@@ -325,6 +342,7 @@ export function CommitmentsPage() {
                       <tr>
                         <th className="py-2 pr-3 font-medium">Commitment</th>
                         <th className="py-2 pr-3 font-medium">Owner</th>
+                        <th className="py-2 pr-3 font-medium">To</th>
                         <th className="py-2 pr-3 font-medium">Due</th>
                         <th className="py-2 pr-3 font-medium">Status</th>
                         <th className="py-2 font-medium">Source</th>
@@ -348,6 +366,9 @@ export function CommitmentsPage() {
                           </td>
                           <td className="py-3 pr-3">
                             <OwnerSelect c={c} owners={owners} />
+                          </td>
+                          <td className="py-3 pr-3 text-xs text-secondary">
+                            {c.counterpartyName ?? "—"}
                           </td>
                           <td className="py-3 pr-3">
                             <DeadlineInput c={c} />

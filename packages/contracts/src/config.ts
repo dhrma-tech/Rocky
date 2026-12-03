@@ -60,6 +60,11 @@ export const AppConfigSchema = z.object({
    * day. Rocky commits locally and never pushes; publishing the commit is the user's step.
    */
   audit: z.object({ anchorRepo: z.string().min(1).nullable().default(null) }).prefault({}),
+  /**
+   * Roadmap D6 (D-075): also find commitments in mail threads and chat exports. Off by default:
+   * each new or changed thread costs a local model call.
+   */
+  understanding: z.object({ messages: z.boolean().default(false) }).prefault({}),
   /** Notifications (UI spec 16): which kinds reach which channel, and quiet hours. */
   notifications: NotificationPrefsSchema.prefault({}),
   /** Web capture (roadmap A11, D-069): sites the user blocked; a capture never loads them. */
@@ -78,6 +83,7 @@ export const SettingsUpdateSchema = z
     ollama: z.object({ baseUrl: z.url() }),
     notifications: NotificationPrefsSchema,
     web: z.object({ blockedHosts: z.array(BlockedHostSchema).max(500) }),
+    understanding: z.object({ messages: z.boolean() }),
   })
   .partial()
   .strict();

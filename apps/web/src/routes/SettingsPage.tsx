@@ -116,7 +116,7 @@ export function SettingsPage() {
           {cat === "model" && (
             <Model stored={settings.data.secrets} cap={settings.data.budget.monthlyCapUsd} />
           )}
-          {cat === "memory" && <MemorySection />}
+          {cat === "memory" && <MemorySection messages={settings.data.understanding.messages} />}
           {cat === "privacy" && (
             <Privacy
               localOnly={settings.data.localOnly}
@@ -521,16 +521,42 @@ function BudgetForm({ cap }: { cap: number }) {
   );
 }
 
-function MemorySection() {
+function MemorySection({ messages }: { messages: boolean }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  // Roadmap D6 (D-075): commitments from mail threads and chat exports, off by default.
+  const set = useMutation({
+    mutationFn: (v: boolean) => api.saveSettings({ understanding: { messages: v } }),
+    onSuccess: (_s, v) => {
+      void qc.invalidateQueries({ queryKey: ["settings"] });
+      toast({
+        text: v
+          ? "Rocky now looks for commitments in new and changed mail and chats."
+          : "Rocky no longer reads mail and chats for commitments.",
+      });
+    },
+  });
   return (
-    <Row
-      label="Memory"
-      help="What Rocky remembers lives in Markdown files you can read, edit and export."
-    >
-      <Link to="/memory" className="rk-button rk-button--secondary">
-        Open Memory
-      </Link>
-    </Row>
+    <>
+      <Row
+        label="Memory"
+        help="What Rocky remembers lives in Markdown files you can read, edit and export."
+      >
+        <Link to="/memory" className="rk-button rk-button--secondary">
+          Open Memory
+        </Link>
+      </Row>
+      <Row
+        label="Commitments in mail and chats"
+        help="Find promises in new and changed email threads and chat exports, each with the quoted line, like meetings. Runs on this computer; each thread takes about a minute on a laptop."
+      >
+        <Switch
+          label={messages ? "On" : "Off"}
+          checked={messages}
+          onChange={(v) => set.mutate(v)}
+        />
+      </Row>
+    </>
   );
 }
 

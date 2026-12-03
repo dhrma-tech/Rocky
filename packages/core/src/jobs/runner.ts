@@ -130,6 +130,8 @@ function jobView(
       return { title: "Transcribing a recording", runKind: "job", background: false };
     case "understand_meeting":
       return { title: "Extracting decisions and commitments", runKind: "job", background: false };
+    case "understand_document":
+      return { title: "Finding commitments in messages", runKind: "job", background: true };
     case "web_capture":
       return { title: "Saving a web page", runKind: "job", background: false };
     case "study":

@@ -12,6 +12,7 @@ import {
 } from "@rocky/contracts";
 import { ulid } from "ulid";
 import { appendAudit } from "../audit/append.ts";
+import { userEntityId } from "../entities/entities.ts";
 import { enqueue } from "../jobs/queue.ts";
 import type { Db } from "../store/db.ts";
 import { recordCorrections } from "../understanding/feedback.ts";
@@ -150,9 +151,12 @@ const toCommitment = (r: CommitmentRow): Commitment => ({
 
 const COMMITMENT_SELECT = `select c.*, o.display_name as owner_name, cp.display_name as counterparty_name,
     d.title as document_title, m.id as meeting_id,
-    (select k.id from chunks k where k.document_id = c.source_document_id
-      and coalesce(json_extract(k.anchor, '$.startMs'), 0) <= coalesce(json_extract(c.anchor, '$.startMs'), 0)
-      order by json_extract(k.anchor, '$.startMs') desc, k.ord limit 1) as chunk_id
+    coalesce(
+      -- Commitments from mail and chats name their chunk (D-075).
+      (select k.id from chunks k where k.id = json_extract(c.anchor, '$.chunkId')),
+      (select k.id from chunks k where k.document_id = c.source_document_id
+        and coalesce(json_extract(k.anchor, '$.startMs'), 0) <= coalesce(json_extract(c.anchor, '$.startMs'), 0)
+        order by json_extract(k.anchor, '$.startMs') desc, k.ord limit 1)) as chunk_id
   from commitments c
   join documents d on d.id = c.source_document_id
   left join entities o on o.id = c.owner_entity_id
@@ -165,6 +169,8 @@ export interface CommitmentFilter {
   dueBefore?: number | undefined;
   dueAfter?: number | undefined;
   documentId?: string | undefined;
+  /** Roadmap D6: "mine" = the user owes it, "owed" = someone owes the user. */
+  direction?: "mine" | "owed" | undefined;
   limit?: number | undefined;
 }
 
@@ -176,6 +182,8 @@ export function listCommitments(db: Db, f: CommitmentFilter = {}): Commitment[] 
   if (f.dueBefore !== undefined) add("c.deadline < ?", f.dueBefore);
   if (f.dueAfter !== undefined) add("c.deadline >= ?", f.dueAfter);
   if (f.documentId) add("c.source_document_id = ?", f.documentId);
+  if (f.direction === "mine") add("c.owner_entity_id = ?", userEntityId(db));
+  if (f.direction === "owed") add("c.counterparty_entity_id = ?", userEntityId(db));
   const rows = db
     .prepare(
       `${COMMITMENT_SELECT} ${where.length ? `where ${where.join(" and ")}` : ""}

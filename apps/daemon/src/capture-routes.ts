@@ -238,6 +238,7 @@ export function registerCaptureRoutes(
       commitments: listCommitments(rt.db, {
         status: parsed?.data,
         ownerEntityId: c.req.query("owner") || undefined,
+        direction: (["mine", "owed"] as const).find((d) => d === c.req.query("direction")),
         dueBefore: num("due_before"),
         dueAfter: num("due_after"),
       }),

@@ -41,6 +41,11 @@ import { migrate } from "./store/migrate.ts";
 import type { ProcessRunner } from "./system/exec.ts";
 import { detectHardware } from "./system/hardware.ts";
 import { whisperStatus } from "./system/whisper.ts";
+import {
+  maybeQueueDocumentUnderstanding,
+  UNDERSTAND_DOC_JOB,
+  understandDocument,
+} from "./understanding/document-job.ts";
 import { understandMeeting } from "./understanding/understand-job.ts";
 
 export interface Runtime {
@@ -199,6 +204,8 @@ export async function openRuntime(opts: OpenRuntimeOptions): Promise<Runtime> {
       const { documentId } = job.payload as { documentId: string };
       await embedDocument(db, embedder, documentId);
       refreshNotebooks();
+      // Roadmap D6: commitments in mail and chats, when the user turned it on.
+      maybeQueueDocumentUnderstanding(db, config, documentId);
     },
     [TRANSCRIBE_JOB]: (job) =>
       transcribeMeeting(
@@ -229,6 +236,9 @@ export async function openRuntime(opts: OpenRuntimeOptions): Promise<Runtime> {
       ...(opts.webWorker ? { runWorker: opts.webWorker } : {}),
       ...(opts.webResolve ? { resolve: opts.webResolve } : {}),
     }),
+    [UNDERSTAND_DOC_JOB]: async (job) => {
+      await understandDocument({ db, router }, job);
+    },
     [UNDERSTAND_JOB]: async (job) => {
       await understandMeeting({ db, router }, job);
     },

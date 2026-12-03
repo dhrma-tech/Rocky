@@ -74,7 +74,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | D3 | Fail-closed answers as brand | partial (Not found + verifier exist) | landing, I2, I4 | P4 | I2, I4 | 'Not found' and dropped sentences visible; published faithfulness numbers; 'verified mode' callable by other tools | S |
 | D4 | Memory you own and can move | partial (5 social importers) | `packages/importers` | P4 | A5 | ChatGPT and Claude archive importers (formats validated first) with A5 provenance; clean export | M |
 | D5 | Sovereign, offline, multilingual | partial | — | P4 (via A8, I6) | A8, I6 | Works on 8–16 GB, offline, Indian languages, published numbers | — |
-| D6 | Cited commitments ledger | partial (Commitments page) | `apps/web/src/routes/CommitmentsPage.tsx` | P4 | A7, I5 | Who owes whom what by when across sources, quoted evidence, nudges before due | M |
+| D6 | Cited commitments ledger | done (D-075) | `apps/web/src/routes/CommitmentsPage.tsx` | P4 | A7, I5 | Who owes whom what by when across sources, quoted evidence, nudges before due | M |
 | D7 | Study as a wedge | partial (notebooks, quizzes, SM-2, export) | `packages/core/src/notebooks` | P4 | A1 | Notebooks, cited guides, quizzes, spaced repetition, Anki export (verify format) | S |
 
 ## Cross-cutting backend contracts

@@ -845,6 +845,10 @@ test("commitments: the quoted line shows, Not a commitment removes with Undo", a
     await check(page, `commitments @${width}`, problems);
     expect(problems).toEqual([]);
   }
+  // Roadmap D6: "I owe" asks the engine for the user's own commitments.
+  const asked = page.waitForRequest((r) => r.url().includes("direction=mine"));
+  await page.getByLabel("Who").selectOption("mine");
+  await asked;
   await page
     .getByRole("button", { name: "Not a commitment: Send the onboarding checklist to Laura" })
     .click();

@@ -632,6 +632,7 @@ export function createApp({
       ollama: rt.config.ollama,
       notifications: rt.config.notifications,
       web: rt.config.web,
+      understanding: rt.config.understanding,
       dataDir: rt.dataDir,
       secrets: Object.fromEntries(WRITABLE_SECRETS.map((n) => [n, rt.secrets.has(n)])),
     }),
@@ -650,6 +651,7 @@ export function createApp({
       ...(u.ollama ? { ollama: u.ollama } : {}),
       ...(u.notifications ? { notifications: u.notifications } : {}),
       ...(u.web ? { web: { ...rt.config.web, ...u.web } } : {}),
+      ...(u.understanding ? { understanding: u.understanding } : {}),
     };
     saveAppConfig(rt.dataDir, next);
     // The gate reads rt.config on every call, so the change applies immediately.
@@ -661,6 +663,7 @@ export function createApp({
       ollama: rt.config.ollama,
       notifications: rt.config.notifications,
       web: rt.config.web,
+      understanding: rt.config.understanding,
     });
   });
 
