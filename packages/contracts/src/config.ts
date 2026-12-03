@@ -55,6 +55,11 @@ export const AppConfigSchema = z.object({
    * notebooks are hidden from it, and with global localOnly every tool refuses, unless allowed here.
    */
   mcp: z.object({ allowLocalOnly: z.boolean().default(false) }).prefault({}),
+  /**
+   * Roadmap D2 (D-072): a git repository where the daemon commits the audit chain head once a
+   * day. Rocky commits locally and never pushes; publishing the commit is the user's step.
+   */
+  audit: z.object({ anchorRepo: z.string().min(1).nullable().default(null) }).prefault({}),
   /** Notifications (UI spec 16): which kinds reach which channel, and quiet hours. */
   notifications: NotificationPrefsSchema.prefault({}),
   /** Web capture (roadmap A11, D-069): sites the user blocked; a capture never loads them. */

@@ -20,14 +20,19 @@ import {
 import {
   APPROVAL_HOLD_MS,
   addWatchedFolder,
+  auditHead,
   blobPath,
   type ChannelHost,
   createConversation,
   deleteConversation,
   deleteData,
   deleteDocument,
+  evidencePack,
+  evidencePackHtml,
+  exportAudit,
   getConversation,
   ingestPath,
+  lastAnchor,
   listConversations,
   listWatchedFolders,
   loadPolicy,
@@ -312,6 +317,33 @@ export function createApp({
     return c.json({ entries, nextCursor: entries.length === limit && last ? last.seq : null });
   });
   api.post("/audit/verify", (c) => c.json(verifyAuditChain(rt.db)));
+  // Roadmap D2 (D-072): the whole chain as a file anyone can check with `rocky audit verify --file`.
+  api.get("/audit/export", (c) => {
+    const exp = exportAudit(rt.db, { includePayloads: c.req.query("payloads") === "1" });
+    return c.body(JSON.stringify(exp, null, 2), 200, {
+      "content-type": "application/json",
+      "content-disposition": `attachment; filename="rocky-audit-${new Date(exp.exportedAt).toISOString().slice(0, 10)}.json"`,
+    });
+  });
+  api.get("/audit/anchor", (c) =>
+    c.json({ repo: rt.config.audit.anchorRepo, last: lastAnchor(rt.db), head: auditHead(rt.db) }),
+  );
+  // One action's evidence: sources, payload, approver, time, result and its audit rows.
+  api.get("/actions/:id/evidence", (c) => {
+    const a = rt.actions.get(c.req.param("id"));
+    const pack = evidencePack(rt.db, a);
+    if (c.req.query("format") === "html")
+      return c.body(evidencePackHtml(pack), 200, {
+        "content-type": "text/html; charset=utf-8",
+        // Payloads are untrusted text: no script, no network, an opaque origin.
+        "content-security-policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+        "x-content-type-options": "nosniff",
+      });
+    return c.body(JSON.stringify(pack, null, 2), 200, {
+      "content-type": "application/json",
+      "content-disposition": `attachment; filename="rocky-evidence-${a.id}.json"`,
+    });
+  });
 
   // --- Deletion (typed confirmation required) ---
   api.post("/deletion", auth.localOnly(), async (c) => {

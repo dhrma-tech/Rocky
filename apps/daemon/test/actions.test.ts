@@ -137,3 +137,38 @@ describe("deletion API", () => {
     expect(wiped).toBe(1);
   });
 });
+
+// Roadmap D2 (D-072): the evidence pack and the chain export over HTTP.
+describe("receipts API", () => {
+  const raw = (p: string) =>
+    app.request(`http://127.0.0.1:${PORT}/api/v1${p}`, {
+      headers: { host: `127.0.0.1:${PORT}`, authorization: `Bearer ${TOKEN}` },
+    });
+
+  it("downloads an action's evidence as JSON and as a sandboxed printable page", async () => {
+    const a = propose("<b>bold</b> ticket");
+    const json = await raw(`/actions/${a.id}/evidence`);
+    expect(json.status).toBe(200);
+    expect(json.headers.get("content-disposition")).toContain(`rocky-evidence-${a.id}.json`);
+    const pack = (await json.json()) as { action: { id: string }; payloadHash: string };
+    expect(pack).toMatchObject({ action: { id: a.id }, payloadHash: a.payloadHash });
+
+    const html = await raw(`/actions/${a.id}/evidence?format=html`);
+    expect(html.headers.get("content-type")).toContain("text/html");
+    expect(html.headers.get("content-security-policy")).toContain("sandbox");
+    const page = await html.text();
+    expect(page).toContain("&lt;b&gt;bold&lt;/b&gt;");
+    expect((await raw("/actions/01NOPE0000000000000000000/evidence")).status).toBe(404);
+  });
+
+  it("exports the chain without payload bodies unless asked", async () => {
+    propose("private words");
+    const res = await raw("/audit/export");
+    expect(res.headers.get("content-disposition")).toMatch(/rocky-audit-\d{4}-\d{2}-\d{2}\.json/);
+    const text = await res.text();
+    expect(text).not.toContain("private words");
+    expect(JSON.parse(text)).toMatchObject({ format: "rocky-audit/1", head: { seq: 1 } });
+    expect(await (await raw("/audit/export?payloads=1")).text()).toContain("private words");
+    expect((await call("/audit/anchor")).body).toMatchObject({ repo: null, last: null });
+  });
+});

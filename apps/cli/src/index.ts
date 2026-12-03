@@ -387,14 +387,47 @@ program
     process.exitCode = await openCommand({ dataDir: dataDir() });
   });
 
-program
-  .command("audit")
-  .description("audit log tools")
+const auditCmd = program.command("audit").description("audit log tools");
+auditCmd
   .command("verify")
   .description("recompute the audit hash chain and report the first broken entry")
+  .option("--file <export>", "check an exported chain (rocky audit export) instead of the store")
   .option("--json", "print the result as JSON")
-  .action(async (opts: { json?: boolean }) => {
+  .action(async (opts: { json?: boolean; file?: string }) => {
+    if (opts.file) {
+      const { verifyExportFile } = await import("./audit.ts");
+      process.exitCode = verifyExportFile(opts.file, Boolean(opts.json));
+      return;
+    }
     process.exitCode = await auditVerifyCommand({ ...opts, dataDir: dataDir() });
+  });
+auditCmd
+  .command("export")
+  .description("write the hash chain as JSON anyone can check with `rocky audit verify --file`")
+  .option("--out <file>", "write to a file instead of stdout")
+  .option("--payloads", "include payload bodies (they may hold personal data)")
+  .option("--from <seq>", "start at this entry")
+  .action(async (opts: { out?: string; payloads?: boolean; from?: string }) => {
+    const { auditCommand } = await import("./audit.ts");
+    process.exitCode = await auditCommand("export", undefined, { ...opts, dataDir: dataDir() });
+  });
+auditCmd
+  .command("evidence")
+  .description("one action's evidence pack: sources, payload, approver, time, result, audit rows")
+  .argument("<id>", "action id (or its first 6+ characters)")
+  .option("--html", "a printable page (save it as PDF from a browser) instead of JSON")
+  .option("--out <file>", "write to a file instead of stdout")
+  .action(async (id: string, opts: { html?: boolean; out?: string }) => {
+    const { auditCommand } = await import("./audit.ts");
+    process.exitCode = await auditCommand("evidence", id, { ...opts, dataDir: dataDir() });
+  });
+auditCmd
+  .command("anchor")
+  .description("commit the chain head into a git repository you own (Rocky never pushes)")
+  .option("--repo <dir>", "the repository (default: audit.anchorRepo in rocky.yaml)")
+  .action(async (opts: { repo?: string }) => {
+    const { auditCommand } = await import("./audit.ts");
+    process.exitCode = await auditCommand("anchor", undefined, { ...opts, dataDir: dataDir() });
   });
 
 const secretsCmd = program

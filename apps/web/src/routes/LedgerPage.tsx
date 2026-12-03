@@ -135,6 +135,10 @@ export function LedgerPage() {
         >
           Verify the audit chain
         </Button>
+        {/* Roadmap D2: the hash chain itself, checkable with `rocky audit verify --file`. */}
+        <a className="rk-button rk-button--tertiary" href="/api/v1/audit/export" download>
+          Download the audit chain
+        </a>
       </header>
 
       <div className="rk-filters" role="toolbar" aria-label="Filters">

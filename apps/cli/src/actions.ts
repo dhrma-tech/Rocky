@@ -51,7 +51,7 @@ export function formatAction(a: ActionRecord): string {
 }
 
 /** Accepts a full id or a unique prefix of at least 6 characters. */
-function resolveId(rt: Runtime, id: string): ActionRecord {
+export function resolveId(rt: Runtime, id: string): ActionRecord {
   if (id.length >= 26) return rt.actions.get(id);
   if (id.length < 6) throw new Error("Give the action id (or at least its first 6 characters).");
   const matches = rt.actions.list().filter((a) => a.id.startsWith(id.toUpperCase()));

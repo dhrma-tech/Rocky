@@ -6,6 +6,7 @@ import { serve } from "@hono/node-server";
 import {
   ActionScheduler,
   APPROVAL_HOLD_MS,
+  anchorAuditHead,
   type ChannelHost,
   ChannelHostClient,
   ConnectorScheduler,
@@ -17,6 +18,7 @@ import {
   home,
   InProcessChannelHost,
   JobRunner,
+  lastAnchor,
   listRuns,
   Notifier,
   type OpenRuntimeOptions,
@@ -131,6 +133,15 @@ export async function startDaemon(opts: {
     } catch (err) {
       log(`daily backup failed: ${err instanceof Error ? err.message : String(err)}`);
     }
+    // Roadmap D2: anchor the audit chain head in the user's git repo once a day, if set.
+    const repo = rt.config.audit.anchorRepo;
+    const last = lastAnchor(rt.db);
+    if (repo && (!last || new Date(last.at).toDateString() !== new Date().toDateString()))
+      try {
+        anchorAuditHead(rt.db, repo);
+      } catch (err) {
+        log(`audit anchor failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
   };
   backup();
   const backupTimer = setInterval(backup, 60 * 60_000);

@@ -17,6 +17,7 @@ export * from "./assistant/style.ts";
 export * from "./assistant/timeline.ts";
 export * from "./assistant/verified.ts";
 export * from "./audit/append.ts";
+export * from "./audit/export.ts";
 export * from "./audit/verify.ts";
 export * from "./capture/audio.ts";
 export * from "./capture/dedup.ts";

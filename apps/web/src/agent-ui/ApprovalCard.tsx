@@ -257,6 +257,21 @@ export function ApprovalCard({
         <p className="rk-mono rk-muted" style={{ margin: 0, overflowWrap: "anywhere" }}>
           sha256 {a.payloadHash}
         </p>
+        {/* Roadmap D2: sources, payload, approver, time, result and the audit rows, as a file. */}
+        <p className="rk-small" style={{ margin: 0 }}>
+          Evidence:{" "}
+          <a href={`/api/v1/actions/${encodeURIComponent(a.id)}/evidence`} download>
+            JSON
+          </a>{" "}
+          ·{" "}
+          <a
+            href={`/api/v1/actions/${encodeURIComponent(a.id)}/evidence?format=html`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            printable page
+          </a>
+        </p>
       </details>
 
       {answerError && (
