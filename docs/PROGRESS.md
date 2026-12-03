@@ -10,6 +10,7 @@
 | 2026-10-08 | P1 / UI foundation | `@rocky/tokens` (spec tokens, light/dark, contrast tests); legacy alias layer; CSF story catalog (D-033); Playwright + axe in Edge; base components; one-value status system (eleven states). | 37 token tests; story run: axe clean in light and dark, 44px targets, no third-party requests. |
 | 2026-10-08 | P1 / agent UI + screens | Run reducer, receipt, timeline, ledger row, task card, tool-call block, approval card (M2), rule editor; app shell; Today, Approvals, Tasks, Ledger, run page; deny note; `/events/page?tail`. | typecheck, lint ok (381 files); `pnpm test` 90 files, 653 passed, 1 skipped; `test:security` 17 files, 148 passed; `build:web` (main chunk 121.7 kB gzip), `build:landing` ok; Playwright 8 passed: 5 screens x 4 states x 360/768/1280 with axe and no sideways scroll, engine-down, keyboard-only pass, all stories. |
 | 2026-11-24 | P3 / M4, X2 | Write-up of `7704bdc` (local-first routing, outbound preview, sensitive tags, one-use consent checked by ProviderGate): D-068, plan status columns brought up to date (33 rows). Fixed on the way: the Slack sync test used the real clock and failed once its fixture dates aged past `backfillDays`; it now pins the date. | `pnpm lint` ok (482 files); `pnpm typecheck` ok; unit 86 files, 617 passed; `test:security` 22 files, 185 passed; spikes 14 passed, 1 skipped; `test:e2e` 48 passed (a first run under load lost tests and passed on a clean rerun). |
+| 2026-12-03 | P3 / A11 | Read-only web capture in a one-shot browser process (Edge, Chrome or Playwright Chromium; no sign-in, GET/HEAD to public unblocked hosts only, self-started navigations answered 204), snapshots as cited untrusted `web` documents with text/HTML/screenshot hashes (migration 013, reversible), `/web/captures` + `/web/snapshots` routes, screen 9 snapshot viewer at `/web`, blocked sites in Settings › Privacy (D-069). | typecheck, lint ok (491 files); unit 87 files, 620 passed; `test:security` 24 files, 228 passed; spikes incl. a real Edge capture passed; e2e web screen at 4 states x 3 widths with axe + interaction test passed. |
 
 ## P1 report
 
@@ -23,7 +24,7 @@ Manual checks for the owner: run `pnpm dev` with the daemon; approve a draft and
 
 ## Current phase
 
-P3 in progress on `main` (see "P3 status" below).
+P4 in progress on `main` (see "P4 status" below).
 
 ## Known limits
 
@@ -42,5 +43,5 @@ Open: possible `rocky/db-key` keychain entry from a test run; flaky brief test (
 
 Shipped on `main`: Notifications (UI spec 16), the phone layout (UI spec 23, D-063), phone access over Tailscale with pairing and the PWA (D-064), ntfy from the channel host (D-065), the Telegram bot (D-066), A7 heads-ups (D-067).
 Verified 2026-10-25: typecheck, lint (477 files); unit 85 files, 614 passed; `test:security` 21 files, 174 passed; spikes 14 passed, 1 skipped; `test:e2e` all passed (one full run lost 23 tests when Windows ran out of resources (0xC0000142) and the Vite server died; those 23 passed on rerun). Run the vitest projects one at a time here: together they die with "Zone Allocation failed" (out of commit memory), not a test failure. Fixed on the way: notification preferences' optimistic save now cancels an in-flight settings fetch; the axe check waits for finite animations (a toast fading in read as low contrast).
-Left in P3: A11 + browser snapshot viewer. M4 + X2 shipped in `7704bdc`, written up 2026-11-24 (D-068).
+M4 + X2 shipped in `7704bdc`, written up 2026-11-24 (D-068). A11 + the browser snapshot viewer shipped 2026-12-03 (D-069). **P3 is done.**
 Unverified: a real phone over a real tailnet, a live ntfy delivery, a live Telegram bot.

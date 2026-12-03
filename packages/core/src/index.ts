@@ -27,6 +27,8 @@ export * from "./capture/queries.ts";
 export * from "./capture/recordings.ts";
 export * from "./capture/transcribe-job.ts";
 export * from "./capture/watch.ts";
+export * from "./capture/web.ts";
+export * from "./capture/web-guard.ts";
 export * from "./capture/whisper-run.ts";
 export * from "./channels/dispatch.ts";
 export * from "./channels/host.ts";

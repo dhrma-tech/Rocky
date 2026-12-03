@@ -458,9 +458,49 @@ const SETTINGS = {
     ntfy: { enabled: false, server: "https://ntfy.sh", details: false },
     telegram: { enabled: false, userIds: [], approveLowRiskInChat: false, details: false },
   },
+  web: { blockedHosts: [] as string[] },
   dataDir: "E:/RockyData",
   secrets: {},
 };
+
+/** Roadmap A11: two snapshots of one site, the newer behind a sign-in wall. */
+const SNAP = (over: Record<string, unknown>) => ({
+  id: "01JWEB00000000000000000001",
+  documentId: "w1",
+  requestedUrl: "https://harbour.example/tides",
+  finalUrl: "https://harbour.example/tides",
+  title: "Tide tables explained",
+  capturedAt: NOW - 3_600_000,
+  textSha256: "a".repeat(64),
+  htmlSha256: "b".repeat(64),
+  shotSha256: "c".repeat(64),
+  words: 812,
+  browser: "Microsoft Edge 142",
+  signInWall: false,
+  blockedRequests: 3,
+  steps: [
+    { at: NOW - 3_600_000, line: "Loading harbour.example" },
+    { at: NOW - 3_599_000, line: "Kept 812 words as a source" },
+  ],
+  ...over,
+});
+export const WEB_SNAPSHOTS = [
+  SNAP({
+    id: "01JWEB00000000000000000002",
+    documentId: "w2",
+    finalUrl: "https://harbour.example/members",
+    title: "Members' tide notes",
+    capturedAt: NOW - 600_000,
+    signInWall: true,
+    words: 40,
+  }),
+  SNAP({}),
+];
+/** A 1×1 PNG for the screenshot frame. */
+const SHOT = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
 
 export const NOTIFICATIONS = {
   unread: 2,
@@ -536,6 +576,7 @@ export async function mockApi(page: Page, scenario: Scenario) {
         path === "/runs" ||
         path === "/notifications" ||
         path === "/files" ||
+        path === "/web/snapshots" ||
         path === "/connectors")
     )
       return json(route, { error: "The store could not be read.", code: "INTERNAL" }, 500);
@@ -630,6 +671,21 @@ export async function mockApi(page: Page, scenario: Scenario) {
       return json(route, { revealed: true });
     if (path.startsWith("/documents/") && method === "DELETE")
       return json(route, { deleted: true });
+    if (path === "/web/captures" && method === "POST")
+      return json(route, { jobId: "01JWEBJOB00000000000000001" }, 202);
+    if (path.endsWith("/screenshot") && path.startsWith("/web/snapshots/"))
+      return route.fulfill({ status: 200, contentType: "image/png", body: SHOT });
+    if (path === "/web/snapshots") {
+      const host = url.searchParams.get("host");
+      const all = full ? WEB_SNAPSHOTS : [];
+      return json(route, {
+        snapshots: host ? all.filter((x) => new URL(x.finalUrl).hostname === host) : all,
+      });
+    }
+    if (path.startsWith("/web/snapshots/")) {
+      const s = WEB_SNAPSHOTS.find((x) => path.endsWith(x.id));
+      return s ? json(route, s) : json(route, { error: "No saved page", code: "NOT_FOUND" }, 404);
+    }
     if (path === "/health") return json(route, { ok: true, version: "0.9.0" });
     if (path === "/onboarding") {
       const saved = {

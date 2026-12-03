@@ -121,6 +121,14 @@ export function deleteData(
       report.meetings = meetings.length;
       for (const m of meetings)
         if (m.audio_blob && !blobHashes.includes(m.audio_blob)) blobHashes.push(m.audio_blob);
+      // Web snapshots (roadmap A11): the page HTML and screenshot go with the document.
+      const shots = db
+        .prepare(
+          `select html_blob, shot_blob from web_snapshots where document_id in (${marks(ids.length)})`,
+        )
+        .all(...ids) as { html_blob: string; shot_blob: string }[];
+      for (const w of shots)
+        for (const h of [w.html_blob, w.shot_blob]) if (!blobHashes.includes(h)) blobHashes.push(h);
 
       for (const id of ids) deleteChunkIndexes(db, id);
       if (chunkIds.length > 0) {
@@ -229,10 +237,11 @@ export function deleteData(
 
   // Blobs are files; remove them after the commit, and only if nothing else still uses them.
   const used = db.prepare(
-    "select 1 from documents where blob_hash = ? union all select 1 from meetings where audio_blob = ? limit 1",
+    `select 1 from documents where blob_hash = @h union all select 1 from meetings where audio_blob = @h
+     union all select 1 from web_snapshots where html_blob = @h or shot_blob = @h limit 1`,
   );
   for (const h of blobHashes)
-    if (!used.get(h, h)) {
+    if (!used.get({ h })) {
       removeBlob(blobsDir, h);
       report.blobs++;
     }

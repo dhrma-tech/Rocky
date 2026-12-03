@@ -10,6 +10,7 @@ import {
   Ellipsis,
   Files,
   FolderOpen,
+  Globe,
   Hand,
   House,
   ListChecks,
@@ -55,6 +56,7 @@ interface NavItem {
     | "/tasks"
     | "/memory"
     | "/files"
+    | "/web"
     | "/notebooks"
     | "/commitments"
     | "/connectors"
@@ -74,6 +76,7 @@ const PRIMARY: NavItem[] = [
 const LIBRARY: NavItem[] = [
   { to: "/memory", label: "Memory", icon: Brain },
   { to: "/files", label: "Files", icon: Files },
+  { to: "/web", label: "Web pages", icon: Globe },
   { to: "/notebooks", label: "Notebooks", icon: BookOpen },
   { to: "/commitments", label: "Commitments", icon: CalendarCheck },
   { to: "/connectors", label: "Integrations", icon: Plug },

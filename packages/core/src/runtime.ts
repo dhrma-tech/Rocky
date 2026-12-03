@@ -12,6 +12,8 @@ import { queueStyleRefresh, STYLE_JOB, styleJobHandler } from "./assistant/style
 import { resolveFfmpeg } from "./capture/ffmpeg.ts";
 import { TRANSCRIBE_JOB } from "./capture/recordings.ts";
 import { transcribeMeeting, UNDERSTAND_JOB } from "./capture/transcribe-job.ts";
+import { type RunWorker, WEB_CAPTURE_JOB, webCaptureJobHandler } from "./capture/web.ts";
+import type { Resolve } from "./capture/web-guard.ts";
 import { loadAppConfig } from "./config/load.ts";
 import { type DataPaths, dataPaths } from "./config/paths.ts";
 import {
@@ -92,6 +94,10 @@ export interface OpenRuntimeOptions {
   run?: ProcessRunner;
   /** Test seam: where the tools are, instead of probing the data dir and PATH. */
   tools?: { whisper?: { binary: string; model: string }; ffmpeg?: string | null };
+  /** Test seam for the web capture browser process (roadmap A11). */
+  webWorker?: RunWorker;
+  /** Test seam: DNS for the web capture address check. */
+  webResolve?: Resolve;
 }
 
 /** Wires store, config, router and embedder for one data dir (CLI, evals, daemon). */
@@ -215,6 +221,14 @@ export async function openRuntime(opts: OpenRuntimeOptions): Promise<Runtime> {
     [STUDY_JOB]: studyJobHandler({ db, router, embedder }),
     [ROUTINE_JOB]: routineJobHandler({ db, router, dataDir: opts.dataDir }),
     [STYLE_JOB]: styleJobHandler({ db, router }),
+    // Roadmap A11: one read-only page capture in its own browser process.
+    [WEB_CAPTURE_JOB]: webCaptureJobHandler({
+      db,
+      blobsDir: paths.blobs,
+      blockedHosts: () => config.web.blockedHosts,
+      ...(opts.webWorker ? { runWorker: opts.webWorker } : {}),
+      ...(opts.webResolve ? { resolve: opts.webResolve } : {}),
+    }),
     [UNDERSTAND_JOB]: async (job) => {
       await understandMeeting({ db, router }, job);
     },

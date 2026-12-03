@@ -32,6 +32,7 @@ import {
   listWatchedFolders,
   loadPolicy,
   meetingSegments,
+  type Resolve,
   type Runtime,
   redact,
   removeWatchedFolder,
@@ -64,6 +65,7 @@ import { registerNotificationRoutes } from "./notification-routes.ts";
 import { registerOnboardingRoutes } from "./onboarding-routes.ts";
 import { registerProjectRoutes } from "./project-routes.ts";
 import { registerSampleRoutes } from "./sample-routes.ts";
+import { registerWebRoutes } from "./web-routes.ts";
 
 export const VERSION = "0.0.0";
 
@@ -157,6 +159,8 @@ export interface AppDeps {
   deleteEverything?: () => Promise<void>;
   /** Phone channels (ntfy): the channel host process, or an in-process one in tests. */
   channels?: ChannelHost;
+  /** Test seam: DNS for the web capture address check (roadmap A11). */
+  webResolve?: Resolve;
 }
 
 /** Deny with an optional note for Rocky (UI spec 17). */
@@ -172,6 +176,7 @@ export function createApp({
   rewatch,
   deleteEverything,
   channels,
+  webResolve,
 }: AppDeps): Hono {
   const app = new Hono();
   app.use("*", auth.hostGuard());
@@ -558,6 +563,7 @@ export function createApp({
       routing: rt.config.routing,
       ollama: rt.config.ollama,
       notifications: rt.config.notifications,
+      web: rt.config.web,
       dataDir: rt.dataDir,
       secrets: Object.fromEntries(WRITABLE_SECRETS.map((n) => [n, rt.secrets.has(n)])),
     }),
@@ -575,6 +581,7 @@ export function createApp({
       ...(u.routing ? { routing: u.routing } : {}),
       ...(u.ollama ? { ollama: u.ollama } : {}),
       ...(u.notifications ? { notifications: u.notifications } : {}),
+      ...(u.web ? { web: { ...rt.config.web, ...u.web } } : {}),
     };
     saveAppConfig(rt.dataDir, next);
     // The gate reads rt.config on every call, so the change applies immediately.
@@ -585,6 +592,7 @@ export function createApp({
       routing: rt.config.routing,
       ollama: rt.config.ollama,
       notifications: rt.config.notifications,
+      web: rt.config.web,
     });
   });
 
@@ -641,6 +649,7 @@ export function createApp({
   registerMemoryRoutes(api, { rt, body });
   registerProjectRoutes(api, { rt, body, rewatch: rewatch ?? (async () => {}) });
   registerSampleRoutes(api, { rt, poke: poke ?? (() => {}) });
+  registerWebRoutes(api, { rt, poke, body, ...(webResolve ? { resolve: webResolve } : {}) });
   registerOnboardingRoutes(api, { rt, body });
   registerImportRoutes(api, { rt, poke, body });
 

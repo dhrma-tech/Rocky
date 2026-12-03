@@ -41,6 +41,8 @@ export const SourceTypeSchema = z.enum([
   "task",
   "chat",
   "analytics",
+  // Roadmap A11: a saved snapshot of a public web page.
+  "web",
 ]);
 export type SourceType = z.infer<typeof SourceTypeSchema>;
 

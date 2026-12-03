@@ -85,6 +85,14 @@ const routeTree = rootRoute.addChildren([
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/web",
+    component: lazyRouteComponent(() => import("./routes/WebPage.tsx"), "WebPage"),
+    // s: the snapshot to show (a ULID).
+    validateSearch: (s: Record<string, unknown>): { s?: string } =>
+      typeof s.s === "string" && /^[0-9A-Z]{26}$/.test(s.s) ? { s: s.s } : {},
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/profile",
     component: lazyRouteComponent(() => import("./routes/ProfilePage.tsx"), "ProfilePage"),
   }),

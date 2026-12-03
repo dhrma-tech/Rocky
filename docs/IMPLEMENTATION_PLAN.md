@@ -48,7 +48,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | A8 | Hardware-aware model setup + speed profile | done (P2: 8.4 tok/s, ~105 s per cited answer here) | `packages/core/src/doctor.ts`, `config/policies.yaml` | P2 | I2 | Detect RAM/GPU and recommend tiers (validated against own eval); small model for retrieval/verify, larger for synthesis; stream sentence-by-sentence as each passes verification; cache embeddings/retrieval; optional free-tier cloud model behind the gate after checking limits | L |
 | A9 | First-run sample workspace | done (P2) | `templates/`, onboarding | P2 | — | Fictional meetings, mail, docs; guided tour fully offline; after first import, suggested questions from the user's data | S |
 | A10 | Activity view | done (P1 ledger + run page) | `apps/web/src/routes/ActionsPage.tsx`, jobs | P1 | event stream | One page over audit log + job table; pause and stop; per-connector sync status | M |
-| A11 | Read-only web capture | missing | new `packages/core/src/capture/web.ts` (Playwright subprocess) | P3 | I1 | Sandboxed subprocess fetches page, extracts readable text, stores snapshot + hash; no logins, no forms; content untrusted | M |
+| A11 | Read-only web capture | done (D-069) | new `packages/core/src/capture/web.ts` (Playwright subprocess) | P3 | I1 | Sandboxed subprocess fetches page, extracts readable text, stores snapshot + hash; no logins, no forms; content untrusted | M |
 | M1 | Reposition and relabel | done (P1) | `apps/landing`, `README.md` | P1 | — | 'Verifiable memory and approval layer'; 'Install from GitHub' until A1 ships; aimed at technical early adopters/students; 'Rocky vs cloud agents' page with documented facts only | S |
 | M2 | Approval cards for humans | done (P1) | `apps/web/src/routes/ActionsPage.tsx`, new `agent-ui/ApprovalCard` | P1 | tokens | Readable before/after summary, risk label, destination, expandable hash + payload; per-connector templates; JSON fallback | M |
 | M3 | Honest connector count and tiers | done (P1) | connector-sdk manifest, UI, README | P1 | — | 'supported', 'experimental', 'link-only'; status field in connector metadata surfaced in UI and README | S |
@@ -113,17 +113,17 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 
 | State | Status | Phase | Acceptance |
 | --- | --- | --- | --- |
-| Thinking | missing | P1 | Breathing pebble 2.4s; info chip "Thinking"; after 8s elapsed + "Taking longer than usual"; Stop |
-| Working | missing | P1 | Info chip "Working · step n of m"; one live verb line; finished steps collapse to receipts; Pause, Stop, Add instruction |
-| Browsing | missing | P3 | Globe on chip; snapshot refresh; take-over bar (live take-over disabled, D-003) |
-| Using a tool | missing | P1 | Tool-call block with tool, target, permission badge, live duration → receipt |
-| Needs approval | missing | P1 | Pebble stops, blush ring; warning chip "Needs you" + hand icon; inline card + queue + notification; run visibly paused |
-| Completed | missing | P1 | Rest + check; success chip "Done"; one-line summary with counts; Open results, Undo, Re-run |
-| Failed | missing | P1 | Static + error mark; error chip; failed step auto-opens with what happened / tried / you can do; receipts stay |
-| Waiting | missing | P2 | Dimmed; neutral chip with clock; what and until when; Check now, Stop waiting |
-| Background | partial (D-054: sidebar count + Tasks > Background; notifications P3) | P2 | Sidebar "n running"; neutral chip; notify only needs-you/done/failed |
-| Learned | missing | P2 | Bookmark mark; "Learned" chip; batched memory notice; Edit, Forget, Accept |
-| Remembers | missing | P2 | "Used memory: …" chip with book icon; hover shows line; click opens file |
+| Thinking | done (P1 status system + run reducer) | P1 | Breathing pebble 2.4s; info chip "Thinking"; after 8s elapsed + "Taking longer than usual"; Stop |
+| Working | done (P1 status system + run reducer) | P1 | Info chip "Working · step n of m"; one live verb line; finished steps collapse to receipts; Pause, Stop, Add instruction |
+| Browsing | done (D-069: capture runs emit `browsing`; snapshot viewer, take-over off) | P3 | Globe on chip; snapshot refresh; take-over bar (live take-over disabled, D-003) |
+| Using a tool | done (P1 status system + run reducer) | P1 | Tool-call block with tool, target, permission badge, live duration → receipt |
+| Needs approval | done (P1 status system + run reducer) | P1 | Pebble stops, blush ring; warning chip "Needs you" + hand icon; inline card + queue + notification; run visibly paused |
+| Completed | done (P1 status system + run reducer) | P1 | Rest + check; success chip "Done"; one-line summary with counts; Open results, Undo, Re-run |
+| Failed | done (P1 status system + run reducer) | P1 | Static + error mark; error chip; failed step auto-opens with what happened / tried / you can do; receipts stay |
+| Waiting | done (status system; P2 screens) | P2 | Dimmed; neutral chip with clock; what and until when; Check now, Stop waiting |
+| Background | done (D-054 sidebar count + Tasks › Background; D-062 notifications) | P2 | Sidebar "n running"; neutral chip; notify only needs-you/done/failed |
+| Learned | done (status system; P2 screens) | P2 | Bookmark mark; "Learned" chip; batched memory notice; Edit, Forget, Accept |
+| Remembers | done (status system; P2 screens) | P2 | "Used memory: …" chip with book icon; hover shows line; click opens file |
 
 Done when (spec F.5): a recorded run shows every state and the four places agree.
 
@@ -140,7 +140,7 @@ Done when (spec F.5): a recorded run shows every state and the four places agree
 | 6 | Task creation drawer | done (D-061) | `TaskCreator.tsx` | P2 | M |
 | 7 | Running task (run page) | done (P1) | — | P1 | M |
 | 8 | Ledger | done (P1; not virtualised, D-036) | audit list in `ActionsPage.tsx` | P1 | M |
-| 9 | Browser view | missing | — | P3 (snapshot viewer + bar; live off) | M |
+| 9 | Browser view | done (D-069: snapshot viewer, take-over off) | `WebPage.tsx` | P3 | M |
 | 10 | Task history | done (D-055) | `HistoryPage.tsx`, `core/src/events/history.ts` | P2 | M |
 | 11 | Background | done (D-054) | `BackgroundPage.tsx`, `RoutineEditor.tsx` | P2 | M |
 | 12 | Projects | done (P2) | — | P2 | L |
@@ -202,7 +202,7 @@ Per-screen "Done when" (spec F.3): loading, empty, error and populated states at
 - [x] A4 Policy table + grants (migration 007, reversible, backup first) + D-014 Undo hold
 - [x] U-T1–T5, U-L Tokens from tokens.json, light + dark (contrast tested)
 - [x] Story catalog (CSF, D-033) + Playwright + axe harness
-- [ ] U-C1, U-C3, U-C4 base components with stories — partial: Button, IconButton + tooltip, Card, Banner, Empty/Error state, Skeleton, Input, Textarea, Switch, Tabs, Drawer, Toast done and tested; Select listbox, Radio, Checkbox, Segmented, Table, List, Avatar, Progress, Modal and the command palette ship with their first screen in P2
+- [x] U-C1, U-C3, U-C4 base components with stories (the rest shipped in P2) — Button, IconButton + tooltip, Card, Banner, Empty/Error state, Skeleton, Input, Textarea, Switch, Tabs, Drawer, Toast done and tested; Select listbox, Radio, Checkbox, Segmented, Table, List, Avatar, Progress, Modal and the command palette ship with their first screen in P2
 - [x] Agent-ui P1 set: pebble, status chip, receipt, approval card, ledger row, timeline, task card, tool-call block (+ run reducer, rule editor)
 - [x] App shell with new IA (D-018, D-037; mobile tab bar is P3)
 - [x] Screen 17 Approvals, 8 Ledger, 7 Run page, 4 Today, 21 error pattern (+ interim Tasks list)

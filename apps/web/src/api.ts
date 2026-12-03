@@ -59,6 +59,7 @@ import type {
   StudyGuide,
   TimelineItem,
   TranscriptSegment,
+  WebSnapshot,
   WorkloadItem,
 } from "@rocky/contracts";
 
@@ -267,6 +268,8 @@ export interface Settings {
   routing: { mode: "local_first" | "cloud_first" };
   ollama: { baseUrl: string };
   notifications: NotificationPrefs;
+  /** Roadmap A11: sites a web capture never loads. */
+  web: { blockedHosts: string[] };
   dataDir: string;
   secrets: Record<string, boolean>;
 }
@@ -760,6 +763,22 @@ export const files = {
   /** Removes Rocky's copy (text, index, citations). The file on disk is never touched. */
   forget: (id: string) =>
     call<{ deleted: true }>(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
+};
+
+// --- Web pages (roadmap A11, UI spec 9) ---
+
+export const web = {
+  /** Queues one read-only capture; follow it with watchJob. */
+  capture: (url: string) =>
+    call<{ jobId: string }>("/web/captures", { method: "POST", body: JSON.stringify({ url }) }),
+  list: (opts: { host?: string; limit?: number } = {}) => {
+    const q = new URLSearchParams();
+    if (opts.host) q.set("host", opts.host);
+    if (opts.limit) q.set("limit", String(opts.limit));
+    return call<{ snapshots: WebSnapshot[] }>(`/web/snapshots${q.size ? `?${q}` : ""}`);
+  },
+  get: (id: string) => call<WebSnapshot>(`/web/snapshots/${encodeURIComponent(id)}`),
+  screenshotUrl: (id: string) => `/api/v1/web/snapshots/${encodeURIComponent(id)}/screenshot`,
 };
 
 // --- Projects (UI spec 12) ---

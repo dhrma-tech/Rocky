@@ -80,3 +80,54 @@ export const JobEventSchema = z.object({
   error: z.string().nullable(),
 });
 export type JobEvent = z.infer<typeof JobEventSchema>;
+
+/**
+ * Read-only web capture (roadmap A11, D-069). A page is fetched once in a separate browser
+ * process with no sign-in and no form submission, and kept as a citable, untrusted snapshot.
+ */
+export const WebCaptureRequestSchema = z
+  .object({
+    url: z
+      .string()
+      .trim()
+      .min(1)
+      .max(2048)
+      .refine((s) => /^https?:\/\//i.test(s), "an http or https address"),
+  })
+  .strict();
+export type WebCaptureRequest = z.infer<typeof WebCaptureRequestSchema>;
+
+export const WebCaptureStepSchema = z.object({ at: z.number().int(), line: z.string() });
+export type WebCaptureStep = z.infer<typeof WebCaptureStepSchema>;
+
+export const WebSnapshotSchema = z.object({
+  id: z.string(),
+  documentId: z.string(),
+  requestedUrl: z.string(),
+  finalUrl: z.string(),
+  title: z.string(),
+  capturedAt: z.number().int(),
+  /** SHA-256 of the readable text Rocky keeps and cites. */
+  textSha256: z.string(),
+  /** SHA-256 of the page's HTML as the browser had it; stored, never served. */
+  htmlSha256: z.string(),
+  /** SHA-256 of the screenshot. */
+  shotSha256: z.string(),
+  words: z.number().int().nonnegative(),
+  browser: z.string(),
+  /** The page asked for a password; Rocky kept only what it showed without one. */
+  signInWall: z.boolean(),
+  /** Requests the capture refused (private addresses, blocked sites, uploads). */
+  blockedRequests: z.number().int().nonnegative(),
+  steps: z.array(WebCaptureStepSchema),
+});
+export type WebSnapshot = z.infer<typeof WebSnapshotSchema>;
+
+/** A site name for "Block this site": a host such as example.com, no scheme, port or path. */
+export const BlockedHostSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1)
+  .max(253)
+  .regex(/^(?=.*[a-z])[a-z0-9-]+(\.[a-z0-9-]+)*$/, "a site name such as example.com");

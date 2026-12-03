@@ -121,6 +121,7 @@ export function SettingsPage() {
               localOnly={settings.data.localOnly}
               mode={settings.data.routing.mode}
               dataDir={settings.data.dataDir}
+              blockedHosts={settings.data.web.blockedHosts}
             />
           )}
           {cat === "devices" && <DevicesSettings />}
@@ -537,10 +538,12 @@ function Privacy({
   localOnly,
   mode,
   dataDir,
+  blockedHosts,
 }: {
   localOnly: boolean;
   mode: RoutingMode;
   dataDir: string;
+  blockedHosts: string[];
 }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -613,11 +616,54 @@ function Privacy({
           {storage.data?.encrypted ? "Encrypted" : "Not encrypted"}
         </span>
       </Row>
+      <BlockedSites hosts={blockedHosts} />
       <Card>
         <h3 className="rk-h3">Delete everything</h3>
         <DeleteEverything />
       </Card>
     </>
+  );
+}
+
+/** Roadmap A11: sites a web capture never loads (blocked from the Web pages viewer). */
+function BlockedSites({ hosts }: { hosts: string[] }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const save = useMutation({
+    mutationFn: (next: string[]) => api.saveSettings({ web: { blockedHosts: next } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["settings"] }),
+  });
+  return (
+    <Row
+      label="Blocked sites"
+      help={
+        hosts.length
+          ? "Rocky never saves pages from these sites or loads anything from them while saving another page."
+          : "None. Block a site from its snapshot in Web pages."
+      }
+    >
+      {hosts.length > 0 && (
+        <ul className="rk-blocked">
+          {hosts.map((h) => (
+            <li key={h}>
+              <code className="rk-mono">{h}</code>
+              <Button
+                dense
+                variant="tertiary"
+                onClick={() =>
+                  save.mutate(
+                    hosts.filter((x) => x !== h),
+                    { onSuccess: () => toast({ text: `${h} is unblocked.` }) },
+                  )
+                }
+              >
+                Unblock
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Row>
   );
 }
 

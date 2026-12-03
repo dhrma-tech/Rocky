@@ -111,6 +111,18 @@ SCREENS.push(
             : "h1",
   },
   {
+    name: "web",
+    url: "/web",
+    ready: (s) =>
+      s === "populated"
+        ? "text=Rocky stopped at a sign-in."
+        : s === "empty"
+          ? "text=Rocky isn't using a browser right now."
+          : s === "error"
+            ? "text=Couldn't load saved pages."
+            : "h1",
+  },
+  {
     name: "profile",
     url: "/profile",
     ready: (s) => (s === "loading" ? "h1" : "text=Your name"),
@@ -467,6 +479,37 @@ test("profile: the pebble previews live, Save sends only the profile, Discard re
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
   expect(patches).toEqual([{ userName: "Dana Whitfield", name: "Rocky", swatch: "lilac" }]);
+});
+
+test("web pages: save, view a snapshot, take-over stays off, block asks first", async ({
+  page,
+}) => {
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() !== "GET") writes.push(`${r.method()} ${new URL(r.url()).pathname}`);
+  });
+  await mockApi(page, "populated");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/web");
+  await expect(page.getByText("Rocky stopped at a sign-in.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Take over" })).toBeDisabled();
+  await page.getByRole("button", { name: /Tide tables explained/ }).click();
+  await expect(page).toHaveURL(/s=01JWEB00000000000000000001/);
+  await expect(page.getByText("Rocky stopped at a sign-in.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Snapshots of harbour.example" })).toBeVisible();
+  const problems: string[] = [];
+  await check(page, "web viewer", problems);
+  expect(problems).toEqual([]);
+  await page.getByRole("button", { name: "Block this site" }).click();
+  await expect(page.getByRole("dialog", { name: "Block harbour.example?" })).toBeVisible();
+  expect(writes).toEqual([]);
+  await page.getByRole("button", { name: "Block", exact: true }).click();
+  await expect(page.getByText("Rocky won't load harbour.example again.")).toBeVisible();
+  expect(writes).toEqual(["PUT /api/v1/settings"]);
+  await page.getByLabel("Address of a public page").fill("example.org/a");
+  await page.getByRole("button", { name: "Save page" }).click();
+  await expect(page.getByText("Starting the browser…")).toBeVisible();
+  expect(writes).toEqual(["PUT /api/v1/settings", "POST /api/v1/web/captures"]);
 });
 
 test("files: preview what Rocky read, open in folder, gone files can't open, forget asks first", async ({

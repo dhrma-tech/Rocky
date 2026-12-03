@@ -91,6 +91,7 @@ function Palette({ onClose, toggleSidebar }: { onClose: () => void; toggleSideba
       ["/ledger", "Ledger", "activity audit events"],
       ["/memory", "Memory", "remember facts profile"],
       ["/files", "Files", "read documents folders disk"],
+      ["/web", "Web pages", "save page url snapshot browser link website"],
       ["/notebooks", "Notebooks", "study"],
       ["/commitments", "Commitments", "promises deadlines"],
       ["/connectors", "Integrations", "connect tools gmail calendar"],

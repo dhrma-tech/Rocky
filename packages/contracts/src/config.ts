@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BlockedHostSchema } from "./capture.ts";
 import { NotificationPrefsSchema } from "./notifications.ts";
 
 /** A DNS name, optionally with a port: "pc.tail1234.ts.net". Never an IP or a wildcard. */
@@ -56,6 +57,8 @@ export const AppConfigSchema = z.object({
   mcp: z.object({ allowLocalOnly: z.boolean().default(false) }).prefault({}),
   /** Notifications (UI spec 16): which kinds reach which channel, and quiet hours. */
   notifications: NotificationPrefsSchema.prefault({}),
+  /** Web capture (roadmap A11, D-069): sites the user blocked; a capture never loads them. */
+  web: z.object({ blockedHosts: z.array(BlockedHostSchema).max(500).default([]) }).prefault({}),
   /** Connector plugins: npm package names or file: URLs (connectors.md "Plugins"). */
   plugins: z.array(z.string().min(1)).default([]),
 });
@@ -69,6 +72,7 @@ export const SettingsUpdateSchema = z
     routing: z.object({ mode: RoutingModeSchema }),
     ollama: z.object({ baseUrl: z.url() }),
     notifications: NotificationPrefsSchema,
+    web: z.object({ blockedHosts: z.array(BlockedHostSchema).max(500) }),
   })
   .partial()
   .strict();
