@@ -106,6 +106,20 @@ export const ARTICLES: Article[] = [
     link: { to: "/settings", label: "Privacy settings" },
   },
   {
+    id: "study",
+    category: "Start here",
+    title: "Study a course",
+    summary: "A notebook per course: cited study guides, flashcards, quizzes and exam countdowns.",
+    body: [
+      "Make a notebook for the course (Notebooks › New notebook, kind Course). Give it the course code and Rocky adds matching files and recordings to it.",
+      "Add lecture slides and PDFs, or record or import a lecture: it is transcribed on this computer and cited by timestamp.",
+      "Study makes a study guide where every sentence cites the slide or the moment in the lecture it comes from, flashcards with spaced repetition, and quizzes graded against your sources.",
+      "Export the cards to Anki, or the study guide as Markdown or a printable page.",
+    ],
+    words: "student course lecture exam flashcards quiz anki notebook revise",
+    link: { to: "/notebooks", label: "Set up a course", search: { new: "course" } },
+  },
+  {
     id: "memory",
     category: "Memory",
     title: "What Rocky remembers",

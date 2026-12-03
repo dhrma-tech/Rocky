@@ -1,6 +1,6 @@
 import type { NotebookKind } from "@rocky/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { BookOpen, CalendarClock, Layers, Plus, ShieldCheck } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { api } from "../api.ts";
@@ -12,7 +12,8 @@ const inputCls = "min-h-11 w-full rounded-md border border-border-strong bg-page
 
 /** DESIGN screen 3 (list): notebook cards with source count, next exam and a progress ring. */
 export function NotebooksPage() {
-  const [creating, setCreating] = useState(false);
+  const search = useSearch({ from: "/notebooks" });
+  const [creating, setCreating] = useState(search.new === "course");
   const list = useQuery({ queryKey: ["notebooks"], queryFn: api.notebooks });
 
   return (

@@ -54,7 +54,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | M3 | Honest connector count and tiers | done (P1) | connector-sdk manifest, UI, README | P1 | — | 'supported', 'experimental', 'link-only'; status field in connector metadata surfaced in UI and README | S |
 | M4 | Local-first routing + outbound preview | done (D-068) | `packages/core/src/router`, `config/policies.yaml` | P3 | I2 | Default local; escalate only on low retrieval confidence or verification pass rate; show exact passages before each cloud call; per-query toggle; sensitive-class tags | M |
 | M5 | Encryption on by default | done (P2) | `packages/core/src/store/encryption.ts`, config defaults | P2 | — | SQLCipher default for new installs, key in keychain; migration path for existing stores | S |
-| M6 | Study mode packaging | partial (Study page exists) | `apps/web/src/routes/Study*`, landing | P4 | A1 | Separate onboarding and a distinct landing section | S |
+| M6 | Study mode packaging | done (D-078) | `apps/web/src/routes/Study*`, landing | P4 | A1 | Separate onboarding and a distinct landing section | S |
 | I1 | Injection + credential isolation | done (in-process egress guard, D-023) | `packages/core/src/{security,connectors,ingest}`, new connector worker | P1 | — | Untrusted labelling on everything ingested (mail, chat exports, web, PDFs); write proposals show the instruction's origin and get stricter review; strip OTPs and reset links at email ingestion; connector code in a separate process holding keychain access; allowlist egress proxy around connector processes; public injection test suite in CI (PDF, email, web) | L |
 | I2 | Reproducible eval | done (D-071) | `evals/`, `packages/core/src/evals` | P4 | — | Citation faithfulness, 'Not found' P/R, dropped-sentence rate, latency by hardware tier; adversarial + multilingual sets; run in CI on a small model | M |
 | I3 | Daemon as OS service + backups | done on Windows; macOS/Linux unverified | `apps/cli/src/autostart.ts`, `packages/core/src/store` | P2 | — | launchd, systemd user, Windows service units via `rocky doctor --fix`; auto-start; catch-up after sleep; daily `VACUUM INTO` backups; always-on docs | M |
@@ -66,7 +66,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | X2 | Retire 'Recommended: your API key' | done (D-068) | landing, onboarding, `policies.yaml` | P3 (with M4) | M4 | Local default; key as opt-in accelerator with outbound preview | S |
 | X3 | Avoid autonomy marketing | done (P1) | landing, README | P1 (with M1) | — | Say: remembers, cites, drafts, waits for approval | S |
 | X4 | No blanket 'always allow' | done (A4) | A4 | P1 | A4 | Grants only with payload constraints and an expiry | S |
-| X5 | Drop hero cards, curved gallery, Product dropdown | n/a (do not build); remove if present in landing | `apps/landing` | P4 | — | Time goes to real screenshots and a short demo | S |
+| X5 | Drop hero cards, curved gallery, Product dropdown | done: none present (checked 2026-12-03) | `apps/landing` | P4 | — | Time goes to real screenshots and a short demo | S |
 | X6 | No hosted tier, telemetry, training | n/a (invariant) | — | — | — | No backend; no telemetry | — |
 | X7 | No voice, avatars, multi-agent orchestration | n/a (do not build) | — | — | — | — | — |
 | D1 | MCP trust gateway | done (D-073; directory listings are the owner's step) | `packages/mcp` | P4 | A4, D2, I1 | `propose_action` and `get_receipt`; reuse approval queue + audit; per-agent tokens scoped to connectors and action classes; setup recipes; directory listings | M |
@@ -75,7 +75,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | D4 | Memory you own and can move | done (D-076; formats checked against community docs, not a real export) | `packages/importers` | P4 | A5 | ChatGPT and Claude archive importers (formats validated first) with A5 provenance; clean export | M |
 | D5 | Sovereign, offline, multilingual | partial | — | P4 (via A8, I6) | A8, I6 | Works on 8–16 GB, offline, Indian languages, published numbers | — |
 | D6 | Cited commitments ledger | done (D-075) | `apps/web/src/routes/CommitmentsPage.tsx` | P4 | A7, I5 | Who owes whom what by when across sources, quoted evidence, nudges before due | M |
-| D7 | Study as a wedge | partial (notebooks, quizzes, SM-2, export) | `packages/core/src/notebooks` | P4 | A1 | Notebooks, cited guides, quizzes, spaced repetition, Anki export (verify format) | S |
+| D7 | Study as a wedge | done (D-078; Anki export checked 2026-10-06) | `packages/core/src/notebooks` | P4 | A1 | Notebooks, cited guides, quizzes, spaced repetition, Anki export (verify format) | S |
 
 ## Cross-cutting backend contracts
 
@@ -132,7 +132,7 @@ Done when (spec F.5): a recorded run shows every state and the four places agree
 | # | Screen | Status | Existing | Phase | Size |
 | --- | --- | --- | --- | --- | --- |
 | — | App shell | done (P1; phone layout D-063) | `Shell.tsx` (different IA) | P1 | M |
-| 1 | Landing | partial (DESIGN.md §4 version) | `apps/landing` | P4 | M |
+| 1 | Landing | done (D-078: spec tokens, fail-closed section) | `apps/landing` | P4 | M |
 | 2 | Sign-up / unlock | **n/a** (no passcode/lock in engine; D-004) | — | — | — |
 | 3 | Onboarding | done (D-048) | `OnboardingPage.tsx` | P2 | M |
 | 4 | Today | done (P1) | `HomePage.tsx` | P1 | M |

@@ -708,6 +708,7 @@ export async function mockApi(page: Page, scenario: Scenario) {
         precision: 11 / 12,
       });
     if (path === "/entities") return json(route, { entities: [] });
+    if (path === "/notebooks" && method === "GET") return json(route, { notebooks: [] });
     if (path === "/agents" && method === "POST") {
       const b = route.request().postDataJSON() as Record<string, unknown>;
       return json(

@@ -66,9 +66,10 @@ function Steps({ initial }: { initial: OnboardingView }) {
     setStep(next);
     window.scrollTo({ top: 0 });
   };
-  const finish = async (to: { q?: string }) => {
+  const finish = async (to: { q?: string; study?: boolean }) => {
     await save.mutateAsync({ complete: true });
-    if (to.q) void navigate({ to: "/ask", search: { q: to.q } });
+    if (to.study) void navigate({ to: "/notebooks", search: { new: "course" } });
+    else if (to.q) void navigate({ to: "/ask", search: { q: to.q } });
     else void navigate({ to: "/" });
   };
 
@@ -120,7 +121,13 @@ function Steps({ initial }: { initial: OnboardingView }) {
           onContinue={(preset) => void go(4, { preset })}
         />
       )}
-      {step === 4 && <StepFirstTask saving={save.isPending} onFinish={(q) => void finish({ q })} />}
+      {step === 4 && (
+        <StepFirstTask
+          saving={save.isPending}
+          onFinish={(q) => void finish({ q })}
+          onStudy={() => void finish({ study: true })}
+        />
+      )}
     </main>
   );
 }
@@ -586,9 +593,12 @@ interface Starter {
 function StepFirstTask({
   saving,
   onFinish,
+  onStudy,
 }: {
   saving: boolean;
   onFinish: (question?: string) => void;
+  /** Roadmap M6/D7: students start from a course notebook instead of a question. */
+  onStudy: () => void;
 }) {
   const sample = useQuery({ queryKey: ["sample"], queryFn: onboarding.sample });
   const mine = useQuery({ queryKey: ["suggestions"], queryFn: onboarding.suggestions });
@@ -655,6 +665,15 @@ function StepFirstTask({
           </ul>
         </fieldset>
       )}
+      <div className="rk-onb__study">
+        <p style={{ margin: 0 }}>
+          <strong>Here to study?</strong> Make a notebook for a course, add your lecture slides or
+          recordings, and Rocky makes a cited study guide, flashcards and quizzes from them.
+        </p>
+        <Button onClick={onStudy} disabled={saving}>
+          Set up a course
+        </Button>
+      </div>
       {(sample.error || load.error) && (
         <Banner tone="error" title="Couldn't load the sample workspace.">
           {(load.error ?? sample.error)?.message}

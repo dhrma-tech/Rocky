@@ -131,3 +131,17 @@
 .rk-onb h1[tabindex="-1"]:focus {
   outline: none;
 }
+
+/* Roadmap M6: the study path, a second way to finish onboarding. */
+.rk-onb__study {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.rk-onb__study p {
+  flex: 1 1 280px;
+}

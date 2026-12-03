@@ -1,37 +1,38 @@
-/* Landing page (DESIGN.md §4). Colors come only from the palette and derived tokens (§2). */
+/*
+ * Landing page (UI spec screen 1). Every colour is a token from @rocky/tokens (imported first in
+ * main.ts); the names below only say what each one is for on this page. No raw colours here.
+ */
 :root {
-  --pal-periwinkle: #d0d9e6;
-  --pal-blush: #f2d3d3;
-  --pal-rose: #edb0b1;
-  --pal-red: #e67e7f;
-  --pal-cocoa: #915e56;
-  --ink: #2e1e1c;
-  --ink-2: #50342f;
-  --ink-3: #6d4640;
-  --canvas: #eaeef4;
-  --canvas-soft: #f1f4f8;
-  --raised: #f8f9fb;
-  --blush-tint: #f8e9e9;
-  --accent-hover: #e98d8e;
-  --accent-pressed: #d07273;
-  --link-hover: #82544d;
-  --border-base: #d3d5da;
-  --dark-page: #1a110f;
-  --dark-raised: #261816;
-  --dark-raised-2: #31201d;
-  --on-dark: #f9ebeb;
-  --on-dark-2: rgba(249, 235, 235, 0.72);
-  --on-dark-border: rgba(249, 235, 235, 0.14);
-  --edge: inset 0 0 0 0.8px rgba(255, 255, 255, 0.7);
-  --shadow-raised-sm:
-    -4px -4px 10px rgba(255, 255, 255, 0.95), 5px 6px 14px rgba(156, 163, 172, 0.43);
-  --shadow-raised-md:
-    -8px -8px 20px rgba(255, 255, 255, 0.95), 10px 12px 26px rgba(156, 163, 172, 0.47);
-  --shadow-raised-lg:
-    -11px -11px 28px rgba(255, 255, 255, 0.95), 14px 17px 38px rgba(156, 163, 172, 0.52);
-  --shadow-inset-sm:
-    inset 3px 3px 7px rgba(156, 163, 172, 0.45), inset -3px -3px 7px rgba(255, 255, 255, 0.9);
-  --shadow-float: 0 14px 32px rgba(120, 128, 140, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --pal-periwinkle: var(--rocky-periwinkle-200);
+  --pal-blush: var(--rocky-blush-200);
+  --pal-rose: var(--rocky-rose-300);
+  --pal-red: var(--rocky-red-400);
+  --pal-cocoa: var(--color-link);
+  --ink: var(--color-text);
+  --ink-2: var(--color-text-2);
+  --ink-3: var(--color-text-muted);
+  --canvas: var(--color-canvas);
+  --canvas-soft: var(--color-surface-2);
+  --raised: var(--color-surface);
+  --blush-tint: color-mix(in srgb, var(--color-user-message) 45%, var(--color-surface));
+  --accent-hover: var(--color-accent-hover);
+  --accent-pressed: var(--color-accent-pressed);
+  --link-hover: var(--rocky-cocoa-700);
+  --border-base: var(--color-border);
+  /* The one dark band (connectors): ink and blush from the palette. */
+  --dark-page: var(--rocky-ink-900);
+  --dark-raised: color-mix(in srgb, var(--rocky-ink-900) 90%, var(--rocky-blush-200));
+  --dark-raised-2: color-mix(in srgb, var(--rocky-ink-900) 84%, var(--rocky-blush-200));
+  --on-dark: color-mix(in srgb, var(--rocky-blush-200) 45%, var(--color-surface));
+  --on-dark-2: color-mix(in srgb, var(--on-dark) 72%, transparent);
+  --on-dark-border: color-mix(in srgb, var(--on-dark) 14%, transparent);
+  --edge: inset 0 0 0 0.8px color-mix(in srgb, var(--color-surface) 70%, transparent);
+  /* Soft material is for decoration only (spec); the spec's elevations stand in. */
+  --shadow-raised-sm: var(--shadow-1);
+  --shadow-raised-md: var(--shadow-2);
+  --shadow-raised-lg: var(--shadow-3);
+  --shadow-inset-sm: inset 0 0 0 1px var(--color-border);
+  --shadow-float: var(--shadow-2);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-ui: cubic-bezier(0.25, 0.1, 0.25, 1);
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -180,7 +181,7 @@ section {
   background: transparent;
 }
 .btn-ghost:hover {
-  background: rgba(46, 30, 28, 0.06);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 .btn-sm {
   min-height: 36px;
@@ -259,7 +260,7 @@ section {
   height: 56px;
   padding: 6px 8px 6px 6px;
   border-radius: 25px;
-  background: rgba(234, 238, 244, 0.84);
+  background: color-mix(in srgb, var(--color-canvas) 84%, transparent);
   backdrop-filter: blur(20px) saturate(1.2);
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
   box-shadow: var(--shadow-float);
@@ -409,7 +410,7 @@ section {
   min-height: 224px;
   margin-top: 48px;
   border-radius: 24px;
-  background: rgba(248, 249, 251, 0.9);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
   box-shadow: var(--edge), var(--shadow-raised-md);
   padding: 20px;
   text-align: left;
@@ -462,7 +463,7 @@ section {
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(46, 30, 28, 0.06);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
   font-size: 13px;
   color: var(--ink-2);
 }
@@ -525,10 +526,8 @@ section {
   flex: 0 0 56px;
   height: 56px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow:
-    0 16px 32px rgba(120, 128, 140, 0.12),
-    inset 0 0 0 0.8px rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  box-shadow: var(--shadow-2), var(--edge);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -665,7 +664,7 @@ section {
   align-items: start;
 }
 .demo-app {
-  background: rgba(248, 249, 251, 0.85);
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
   border-radius: 24px;
   box-shadow: var(--edge), var(--shadow-raised-md);
   padding: 20px;
@@ -694,7 +693,7 @@ section {
   padding: 0 18px;
   border-radius: 999px;
   border: 0;
-  background: rgba(46, 30, 28, 0.06);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
   font: 600 14px var(--font-sans);
   color: var(--ink-2);
   cursor: pointer;
@@ -845,7 +844,7 @@ section {
 }
 .tiles li:hover {
   transform: translateY(-2px);
-  border-color: rgba(249, 235, 235, 0.3);
+  border-color: color-mix(in srgb, var(--on-dark) 30%, transparent);
 }
 .tiles strong {
   font-family: var(--font-display);
@@ -1026,13 +1025,13 @@ section {
   gap: 12px;
   align-items: baseline;
   flex-wrap: wrap;
-  background: rgba(248, 249, 251, 0.82);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
   border-radius: 14px;
   padding: 12px 14px;
   font-size: 14px;
 }
 .b-eng .mock li {
-  background: rgba(249, 235, 235, 0.06);
+  background: color-mix(in srgb, var(--on-dark) 6%, transparent);
   color: var(--on-dark);
 }
 .b-eng .mock .small {
@@ -1435,4 +1434,13 @@ section {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* 8b. Fail-closed answers */
+.verified .stat {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--ink);
 }

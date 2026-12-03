@@ -26,11 +26,11 @@ const NO_LOCAL = {
 /** Stateful /onboarding on top of the shared mocks; returns the PATCH bodies it saw. */
 async function mockOnboarding(
   page: Page,
-  opts: { local?: boolean | "ollama-empty"; keyTest?: unknown } = {},
+  opts: { local?: boolean | "ollama-empty"; keyTest?: unknown; step?: number } = {},
 ): Promise<Record<string, unknown>[]> {
   const patches: Record<string, unknown>[] = [];
   let state: Record<string, unknown> = {
-    step: 1,
+    step: opts.step ?? 1,
     name: "Rocky",
     swatch: "periwinkle",
     preset: "ask-everything",
@@ -201,4 +201,16 @@ test("Ollama with no model: download the one sized for this computer", async ({ 
   await expect(page.getByText(/Rocky suggests/)).toBeVisible();
   await page.getByRole("button", { name: "Download qwen3.5:4b" }).click();
   await expect(page.getByText("Rocky now answers with rocky-qwen3.5-4b-16k.")).toBeVisible();
+});
+
+// Roadmap M6/D7: students start from a course notebook, not a question.
+test("the study path finishes onboarding and opens a new course notebook", async ({ page }) => {
+  const patches = await mockOnboarding(page, { step: 4 });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/welcome");
+  await expect(page.getByText("Here to study?")).toBeVisible();
+  await page.getByRole("button", { name: "Set up a course" }).click();
+  await expect(page).toHaveURL(/\/notebooks\?new=course/);
+  await expect(page.getByRole("heading", { name: "New notebook" })).toBeVisible();
+  expect(patches).toEqual([{ complete: true }]);
 });

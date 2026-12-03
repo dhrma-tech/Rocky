@@ -137,7 +137,14 @@ const routeTree = rootRoute.addChildren([
       throw redirect({ to: "/tasks/background" });
     },
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/notebooks", component: NotebooksPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/notebooks",
+    component: NotebooksPage,
+    // new=course: open "New notebook" on arrival (the study path from onboarding, M6).
+    validateSearch: (s: Record<string, unknown>): { new?: "course" } =>
+      s.new === "course" ? { new: "course" } : {},
+  }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/notebooks/$id",

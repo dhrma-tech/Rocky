@@ -4,6 +4,8 @@ import "@fontsource-variable/inter/wght.css";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-500.css";
+// Colours come from the UI spec tokens (CLAUDE.md); styles.css only names them for this page.
+import "@rocky/tokens/tokens.css";
 import "./styles.css";
 
 declare const __REPO_FACTS__: { stars: number | null; contributors: number | null };
