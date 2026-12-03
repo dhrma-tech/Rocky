@@ -1,0 +1,67 @@
+name: evals
+# Roadmap I2: the public, adversarial and multilingual sets on a small local model, every week and
+# on demand, so anyone can reproduce the numbers in docs/EVALS.md on a free runner. CPU only, no
+# API key: Ollama with qwen3.5:2b (16k context) answers, verifies and judges; nomic-embed-text embeds.
+on:
+  schedule:
+    - cron: "23 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only the first n questions of each set (empty: all)"
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  ROCKY_DATA_DIR: ${{ github.workspace }}/.eval-data
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Ollama and the models
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 2; done
+          ollama pull qwen3.5:2b
+          ollama pull nomic-embed-text
+          printf 'FROM qwen3.5:2b\nPARAMETER num_ctx 16384\n' > /tmp/Modelfile
+          ollama create rocky-qwen3.5-2b-16k -f /tmp/Modelfile
+      - name: Point the local tiers at the small model (data-dir override, repo config untouched)
+        run: |
+          mkdir -p "$ROCKY_DATA_DIR/config"
+          cat > "$ROCKY_DATA_DIR/config/policies.yaml" <<'YAML'
+          models:
+            local:small: ollama/rocky-qwen3.5-2b-16k
+            local:medium: ollama/rocky-qwen3.5-2b-16k
+          YAML
+      - name: Run the sets
+        run: |
+          mkdir -p reports
+          LIMIT="${{ github.event.inputs.limit }}"
+          for set in public adversarial multilingual; do
+            pnpm --silent rocky eval --set "$set" --local-only --fresh --json ${LIMIT:+--limit "$LIMIT"} \
+              > "reports/$set.json" || echo "::warning::$set did not meet its gates"
+          done
+      - name: Summary
+        if: always()
+        run: node scripts/ci/eval-summary.ts reports/*.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-reports
+          path: |
+            reports/
+            ${{ env.ROCKY_DATA_DIR }}/evals/*.json

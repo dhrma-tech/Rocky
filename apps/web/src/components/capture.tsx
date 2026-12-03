@@ -13,6 +13,7 @@ import {
   useRecorder,
 } from "../audio/recorder.ts";
 import { Button, cls, IconButton } from "./ui.tsx";
+import { findQuote } from "./verified.tsx";
 
 /** 754000 → "12:34", 3_754_000 → "1:02:34". */
 export function clock(ms: number): string {
@@ -345,11 +346,14 @@ export function TranscriptView({
   currentMs,
   focusMs,
   onSeek,
+  quote,
 }: {
   segments: TranscriptSegment[];
   currentMs?: number | undefined;
   /** Scrolls this time into view once (e.g. the cited window). */
   focusMs?: number | undefined;
+  /** Roadmap I4: the cited words, marked where they occur. */
+  quote?: string | undefined;
   onSeek?: ((ms: number) => void) | undefined;
 }) {
   const rows = useRef<Map<string, HTMLLIElement>>(new Map());
@@ -401,9 +405,29 @@ export function TranscriptView({
               {clock(s.startMs)}
             </button>
           </div>
-          <p className="text-base leading-[26px] text-primary">{s.text}</p>
+          <p className="text-base leading-[26px] text-primary">
+            <QuotedText text={s.text} quote={quote} />
+          </p>
         </li>
       ))}
     </ol>
+  );
+}
+
+/** A transcript line with the cited words marked (roadmap I4). */
+function QuotedText({ text, quote }: { text: string; quote?: string | undefined }) {
+  const hit = quote ? findQuote(text, quote) : null;
+  if (!hit) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, hit.start)}
+      <mark
+        data-quote=""
+        className="rounded-xs bg-accent-strong/25 px-0.5 font-semibold text-primary underline decoration-accent-strong decoration-2 underline-offset-2"
+      >
+        {text.slice(hit.start, hit.end)}
+      </mark>
+      {text.slice(hit.end)}
+    </>
   );
 }

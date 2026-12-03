@@ -89,7 +89,7 @@ program
 program
   .command("eval")
   .description("run an eval set (evals/<set>) and check the Phase 1 gates")
-  .option("--set <name>", "eval set: public or private", "public")
+  .option("--set <name>", "eval set: public, adversarial, multilingual or private", "public")
   .option("--local-only", "run every model call locally")
   .option("--fresh", "rebuild the eval database from the corpus")
   .option("--limit <n>", "only run the first n questions")

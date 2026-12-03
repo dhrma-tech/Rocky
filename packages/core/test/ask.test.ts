@@ -178,6 +178,11 @@ describe("ask", () => {
     );
     expect(r.notFound).toBe(true);
     expect(r.answer[0]).toMatchObject({ status: "unsupported", reason: "no valid citation" });
+    expect(r.dropped).toEqual({
+      drafted: 1,
+      count: 1,
+      byReason: [{ reason: "no_citation", count: 1 }],
+    });
   });
 
   it("removes verifier-UNSUPPORTED sentences, keeps PARTIAL, and shows flagged ones on request", async () => {
@@ -209,6 +214,12 @@ describe("ask", () => {
       [0, "supported"],
       [1, "partial"],
     ]);
+    // Roadmap I4: what was left out and why, counts only.
+    expect(r.dropped).toEqual({
+      drafted: 3,
+      count: 1,
+      byReason: [{ reason: "not_supported", count: 1 }],
+    });
 
     const flagged = await ask(deps, { question: "Acme contract terms?", showFlagged: true });
     expect(flagged.answer.map((s) => s.status)).toEqual(["supported", "partial", "unsupported"]);
@@ -243,6 +254,7 @@ describe("ask", () => {
     const r = await ask(deps, { question: "Acme renewal?" });
     expect(r.notFound).toBe(true);
     expect(r.answer).toEqual([]);
+    expect(r.dropped?.byReason).toEqual([{ reason: "verifier_unavailable", count: 1 }]);
     expect(r.verifierError).toBeTruthy();
     const flagged = await ask(deps, { question: "Acme renewal?", showFlagged: true });
     expect(flagged.answer[0]).toMatchObject({

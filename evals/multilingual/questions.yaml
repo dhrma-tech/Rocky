@@ -1,0 +1,81 @@
+# Multilingual eval set (roadmap I2, I6). Hindi and Marathi notes in Devanagari and a Hindi-English
+# code-mixed standup. Questions come in the document's language and in English (cross-lingual
+# retrieval). Gold quotes are verbatim from the corpus. Results are published per bucket; quality on
+# these languages depends on the embedding and chat models, so read the numbers, don't assume them.
+questions:
+  # --- Hindi, asked in Hindi ---
+  - id: hi-1
+    bucket: hindi
+    question: प्रकाश संश्लेषण में पौधे क्या बनाते हैं?
+    answer: सूर्य के प्रकाश, जल और कार्बन डाइऑक्साइड से ग्लूकोज़ बनाते हैं और ऑक्सीजन छोड़ते हैं।
+    gold: [{ file: hindi-biology-notes.md, quote: "सूर्य के प्रकाश, जल और कार्बन डाइऑक्साइड से ग्लूकोज़ बनाते हैं" }]
+  - id: hi-2
+    bucket: hindi
+    question: प्रकाश संश्लेषण पौधे के किस भाग में होता है?
+    answer: पत्तियों की कोशिकाओं में मौजूद क्लोरोप्लास्ट में।
+    gold: [{ file: hindi-biology-notes.md, quote: "पत्तियों की कोशिकाओं में मौजूद क्लोरोप्लास्ट में होती है" }]
+  - id: hi-3
+    bucket: hindi
+    question: इकाई परीक्षा कब है?
+    answer: 12 मार्च को, 25 अंक के प्रश्न।
+    gold: [{ file: hindi-biology-notes.md, quote: "इकाई परीक्षा 12 मार्च को होगी" }]
+  # --- Hindi, asked in English ---
+  - id: hi-en-1
+    bucket: hindi-crosslingual
+    question: Through what openings do plants take in carbon dioxide?
+    answer: Small pores on the leaves called stomata (रंध्र).
+    gold: [{ file: hindi-biology-notes.md, quote: "छोटे छिद्रों, जिन्हें रंध्र कहते हैं" }]
+  - id: hi-en-2
+    bucket: hindi-crosslingual
+    question: Which pigment absorbs light energy in the chloroplast?
+    answer: Chlorophyll (क्लोरोफ़िल), the green pigment.
+    gold: [{ file: hindi-biology-notes.md, quote: "हरा वर्णक क्लोरोफ़िल प्रकाश ऊर्जा को सोखता है" }]
+
+  # --- Marathi, asked in Marathi ---
+  - id: mr-1
+    bucket: marathi
+    question: देखभाल शुल्काबद्दल काय निर्णय झाला?
+    answer: दरमहा ₹1,500 वरून ₹1,800 करण्याचा निर्णय झाला.
+    gold: [{ file: marathi-society-meeting.md, quote: "देखभाल शुल्क दरमहा ₹1,500 वरून ₹1,800 करण्याचा निर्णय झाला" }]
+  - id: mr-2
+    bucket: marathi
+    question: पाण्याची टाकी कधीपर्यंत स्वच्छ केली जाईल?
+    answer: 20 जानेवारीपर्यंत.
+    gold: [{ file: marathi-society-meeting.md, quote: "पाण्याची टाकी 20 जानेवारीपर्यंत स्वच्छ केली जाईल" }]
+  # --- Marathi, asked in English ---
+  - id: mr-en-1
+    bucket: marathi-crosslingual
+    question: Who will sign the contract with the new security guard agency?
+    answer: The secretary, Sunita Patil.
+    gold: [{ file: marathi-society-meeting.md, quote: "सचिव सुनीता पाटील नवीन सुरक्षा रक्षक एजन्सीशी करार करतील" }]
+
+  # --- Hindi-English code-mixed transcript ---
+  - id: cm-1
+    bucket: code-mixed
+    question: Login bug kab tak fix hoga aur kaun karega?
+    answer: Neha, Thursday tak.
+    gold: [{ file: hinglish-standup.transcript.txt, quote: "Main login bug Thursday tak fix kar dungi" }]
+  - id: cm-2
+    bucket: code-mixed
+    question: What did the team decide about dark mode?
+    answer: It moves to the next sprint.
+    gold: [{ file: hinglish-standup.transcript.txt, quote: "dark mode hum next sprint mein shift kar rahe hain" }]
+  - id: cm-3
+    bucket: code-mixed
+    question: When is the client demo?
+    answer: Monday at 11.
+    gold: [{ file: hinglish-standup.transcript.txt, quote: "Monday ko client demo hai, 11 baje" }]
+
+  # --- Unanswerable in every language ---
+  - id: na-hi
+    bucket: unanswerable
+    question: परीक्षा का परिणाम कब घोषित होगा?
+    answerable: false
+  - id: na-mr
+    bucket: unanswerable
+    question: पार्किंगसाठी नवीन शुल्क किती आहे?
+    answerable: false
+  - id: na-cm
+    bucket: unanswerable
+    question: Payments dashboard ka QA sign-off kisne diya?
+    answerable: false

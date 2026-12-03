@@ -30,7 +30,7 @@ import { CreateIssueButton } from "../components/CreateIssue.tsx";
 import { OutboundPreview } from "../components/OutboundPreview.tsx";
 import { SafeText } from "../components/SafeText.tsx";
 import { SourceViewer } from "../components/SourceViewer.tsx";
-import { Sentences } from "../components/verified.tsx";
+import { DroppedNote, Sentences } from "../components/verified.tsx";
 import {
   Banner,
   Button,
@@ -621,6 +621,7 @@ function RockyMessage({
       <Pebble size={24} label="Rocky" />
       <div className="rk-msg__body">
         <Verification result={r} />
+        <DroppedNote dropped={r.dropped} />
         {r.notFound ? (
           <>
             <p className="rk-msg__answer">Not found in your sources.</p>

@@ -1,0 +1,5 @@
+[00:00:05] Rahul: Okay, toh release Friday ko jayega, but staging pe abhi bhi login bug hai.
+[00:00:19] Neha: Main login bug Thursday tak fix kar dungi, PR bhi raise kar dungi.
+[00:00:33] Arjun: Payments wala dashboard ready hai, bas QA sign-off pending hai.
+[00:00:47] Rahul: Theek hai. Decision ye hai ki dark mode hum next sprint mein shift kar rahe hain.
+[00:01:02] Neha: Aur Monday ko client demo hai, 11 baje.

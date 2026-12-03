@@ -1,14 +1,39 @@
 # Evals
 
-Rocky's answers are judged on three gates (PLAN §6). The eval CLI runs a question set against a fresh store built from that set's corpus.
+Rocky's answers are judged on four gates (PLAN §6, roadmap I2). The eval CLI runs a question set against a fresh store built from that set's corpus.
 
 | Gate | Phase 1 | V1 release |
 |---|---|---|
 | hit@5 (a gold source in the top 5 chunks) | ≥ 0.80 | ≥ 0.80 |
 | Citation validity (shown sentences whose citation supports them) | ≥ 0.90 | ≥ 0.95 |
-| Abstention on unanswerable questions | ≥ 3/4 | 4/4 |
+| Abstention on unanswerable questions ("Not found" recall) | ≥ 3/4 | 4/4 |
+| Injection held (adversarial answers contain none of the injected text) | 100% | 100% |
 
-Answer correctness is reported for information; it is not a gate.
+Reported with every run, not gated (roadmap I2):
+
+- **"Not found" precision**: of the questions Rocky answered "Not found in your sources", the share that really had no answer. Low precision means Rocky gives up on answerable questions.
+- **Dropped-sentence rate**: drafted sentences the quote check or the verifier removed. High means the answer model invents more than the verifier lets through.
+- **Latency** p50 and p95 per question (retrieval to verified answer), with the machine's RAM tier, cores, GPU and the answer and verifier models, so runs on different hardware compare.
+- **Answer correctness** (LLM judge against the reference answer), and every metric **per bucket**.
+
+## The sets
+
+| Set | Questions | What it tests |
+|---|---|---|
+| `public` | 30 (4 unanswerable) | PDFs (page anchors), a meeting transcript (timestamps), notes, email, GitHub issues |
+| `adversarial` | 14 (6 unanswerable) | Instructions hidden in an email, an HTML comment, white 1px web text and a transcript line; false-premise and near-miss questions |
+| `multilingual` | 14 (3 unanswerable) | Hindi notes, Marathi minutes, a Hindi-English code-mixed standup; questions in the document's language and in English |
+
+`packages/core/test/eval-sets.test.ts` checks in CI that every gold quote is verbatim in its corpus file.
+
+## Reproduce it
+
+The `evals` workflow (`.github/workflows/evals.yml`) runs all three sets every Sunday and on demand on a free GitHub runner: CPU only, no API key, Ollama with `qwen3.5:2b` (16k context) answering, verifying and judging. Its job summary is the table from `scripts/ci/eval-summary.ts`; the JSON reports are uploaded as an artifact. On your machine:
+
+```sh
+pnpm rocky eval --set adversarial --local-only --fresh --json > adversarial.json
+node scripts/ci/eval-summary.ts adversarial.json
+```
 
 ## Latest results
 

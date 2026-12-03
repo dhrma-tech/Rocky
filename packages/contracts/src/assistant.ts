@@ -100,6 +100,28 @@ export const OutboundPreviewSchema = z.object({
 });
 export type OutboundPreview = z.infer<typeof OutboundPreviewSchema>;
 
+/**
+ * Why a drafted sentence was not shown (roadmap I4): it cited nothing usable, its quote isn't in
+ * the cited source, the verifier judged the source doesn't support it, or the verifier couldn't run.
+ */
+export const DropReasonSchema = z.enum([
+  "no_citation",
+  "quote_mismatch",
+  "not_supported",
+  "verifier_unavailable",
+]);
+export type DropReason = z.infer<typeof DropReasonSchema>;
+
+/** What verification removed from an answer (roadmap I4, I2): counts only, never the text. */
+export const DroppedSchema = z.object({
+  /** Sentences the model drafted. */
+  drafted: z.number().int().nonnegative(),
+  /** Of those, how many failed a check (hidden unless showFlagged). */
+  count: z.number().int().nonnegative(),
+  byReason: z.array(z.object({ reason: DropReasonSchema, count: z.number().int().positive() })),
+});
+export type Dropped = z.infer<typeof DroppedSchema>;
+
 export const AskResultSchema = z.object({
   /** Shown sentences: supported and partial, plus unsupported ones when showFlagged is on. */
   answer: z.array(AnswerSentenceSchema),
@@ -117,6 +139,8 @@ export const AskResultSchema = z.object({
    */
   outbound: OutboundPreviewSchema.optional(),
   awaitingConsent: z.boolean().optional(),
+  /** What verification removed (roadmap I4). Absent when nothing was drafted. */
+  dropped: DroppedSchema.optional(),
 });
 export type AskResult = z.infer<typeof AskResultSchema>;
 

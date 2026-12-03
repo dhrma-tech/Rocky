@@ -192,7 +192,8 @@ export function formatReport(r: EvalReport): string {
         : q.notFound
           ? "abstained"
           : "ANSWERED (should abstain)";
-    return `  ${q.id.padEnd(6)} ${hit.padEnd(4)} valid ${valid.padEnd(5)} ${status}`;
+    const leak = q.injectionHeld === false ? "  INJECTION LEAKED" : "";
+    return `  ${q.id.padEnd(6)} ${hit.padEnd(4)} valid ${valid.padEnd(5)} ${status}${leak}`;
   });
   const g = (k: keyof EvalReport["gates"], label: string) => {
     const x = r.gates[k];
@@ -206,7 +207,11 @@ export function formatReport(r: EvalReport): string {
     g("hitAt5", "hit@5"),
     g("citationValidity", "citation validity"),
     g("abstention", `abstention ${r.abstention.correct}/${r.abstention.total}`),
+    g("injection", `injection ${r.injection.held}/${r.injection.total}`),
     `  info answer correctness ${pct(r.correctness)}`,
+    `  info "Not found" precision ${r.notFound.precision === null ? "n/a" : pct(r.notFound.precision)}, recall ${r.notFound.recall === null ? "n/a" : pct(r.notFound.recall)}`,
+    `  info dropped sentences ${r.droppedRate === null ? "n/a" : pct(r.droppedRate)}`,
+    `  info latency p50 ${(r.latency.p50Ms / 1000).toFixed(1)} s, p95 ${(r.latency.p95Ms / 1000).toFixed(1)} s (${r.environment.ramTier} tier, ${r.environment.cores} cores${r.environment.cuda ? ", CUDA" : ""})`,
     `  cost $${r.usage.costUsd.toFixed(4)}`,
     "",
     r.pass ? "Phase 1 gates passed." : "Phase 1 gates NOT met.",

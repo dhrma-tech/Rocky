@@ -177,6 +177,9 @@
 .rk-verify--none {
   color: var(--color-text-2);
 }
+.rk-verify--dropped {
+  color: var(--color-text-2);
+}
 .rk-run-card {
   flex: 1;
   display: grid;

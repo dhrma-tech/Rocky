@@ -6,6 +6,7 @@ import { type AnchorView, api } from "../api.ts";
 import { AudioPlayer, type PlayerHandle, TranscriptView } from "./capture.tsx";
 import { citationLocation } from "./trust.tsx";
 import { IconButton } from "./ui.tsx";
+import { findQuote } from "./verified.tsx";
 
 /** pdf.js is large; it loads only when a PDF citation is opened. */
 async function loadPdfjs() {
@@ -61,12 +62,13 @@ export function SourceViewer({ citation, onClose }: { citation: Citation; onClos
             {q.error.message}
           </p>
         )}
-        {q.data?.viewer === "text" && <TextSource view={q.data} />}
-        {q.data?.viewer === "external" && <ExternalSource view={q.data} />}
+        {q.data?.viewer === "text" && <TextSource view={q.data} quote={citation.quote} />}
+        {q.data?.viewer === "external" && <ExternalSource view={q.data} quote={citation.quote} />}
         {q.data?.viewer === "pdf" && <PdfSource view={q.data} quote={citation.quote} />}
         {q.data?.viewer === "transcript" && (
           <TranscriptSource
             view={q.data}
+            quote={citation.quote}
             focusMs={
               citation.anchor.kind === "transcript" ? citation.anchor.startMs : q.data.startMs
             }
@@ -84,9 +86,11 @@ export function SourceViewer({ citation, onClose }: { citation: Citation; onClos
 function TranscriptSource({
   view,
   focusMs,
+  quote,
 }: {
   view: Extract<AnchorView, { viewer: "transcript" }>;
   focusMs: number;
+  quote: string;
 }) {
   const player = useRef<PlayerHandle>(null);
   const [t, setT] = useState<number | undefined>(undefined);
@@ -101,6 +105,7 @@ function TranscriptSource({
         segments={view.segments}
         currentMs={t}
         focusMs={focusMs}
+        quote={quote}
         onSeek={view.audioUrl ? (ms) => player.current?.seek(ms) : undefined}
       />
     </div>
@@ -116,7 +121,13 @@ const APP: Record<string, string> = {
 };
 
 /** Connector items: the synced text with the cited span, and an explicit button to the original. */
-function ExternalSource({ view }: { view: Extract<AnchorView, { viewer: "external" }> }) {
+function ExternalSource({
+  view,
+  quote,
+}: {
+  view: Extract<AnchorView, { viewer: "external" }>;
+  quote: string;
+}) {
   const app = APP[view.anchor.kind] ?? "the app";
   return (
     <div className="space-y-3">
@@ -128,25 +139,71 @@ function ExternalSource({ view }: { view: Extract<AnchorView, { viewer: "externa
         <ExternalLink size={14} aria-hidden /> Open in {app}
       </button>
       <p className="break-all font-mono text-xs text-tertiary">{view.url}</p>
-      <TextSource view={{ ...view, viewer: "text" }} />
+      <TextSource view={{ ...view, viewer: "text" }} quote={quote} />
     </div>
   );
 }
 
-function TextSource({ view }: { view: Extract<AnchorView, { viewer: "text" }> }) {
+/**
+ * The cited passage (soft) with the exact quote marked inside it (roadmap I4). When the quote
+ * can't be located, the whole passage is marked as before.
+ */
+function TextSource({
+  view,
+  quote,
+}: {
+  view: Extract<AnchorView, { viewer: "text" }>;
+  quote?: string;
+}) {
   const mark = useRef<HTMLElement>(null);
   useEffect(() => mark.current?.scrollIntoView({ block: "center" }), []);
   const { text, charStart, charEnd } = view;
+  const hit = quote ? findQuote(text, quote, charStart) : null;
+  if (!hit)
+    return (
+      <pre className="whitespace-pre-wrap font-answer text-sm leading-6 text-primary">
+        {text.slice(0, charStart)}
+        <mark
+          ref={mark}
+          className="rounded-xs border-l-2 border-accent-strong bg-accent-soft px-0.5 text-primary"
+        >
+          {text.slice(charStart, charEnd)}
+        </mark>
+        {text.slice(charEnd)}
+      </pre>
+    );
+  // Cut points: chunk edges and quote edges; each piece is plain, passage, or quote.
+  const cuts = [...new Set([0, charStart, charEnd, hit.start, hit.end, text.length])]
+    .filter((n) => n >= 0 && n <= text.length)
+    .sort((a, b) => a - b);
+  const pieces = cuts.slice(0, -1).map((from, i) => ({ from, to: cuts[i + 1] as number }));
+  let quoteRef = false;
   return (
     <pre className="whitespace-pre-wrap font-answer text-sm leading-6 text-primary">
-      {text.slice(0, charStart)}
-      <mark
-        ref={mark}
-        className="rounded-xs border-l-2 border-accent-strong bg-accent-soft px-0.5 text-primary"
-      >
-        {text.slice(charStart, charEnd)}
-      </mark>
-      {text.slice(charEnd)}
+      {pieces.map(({ from, to }) => {
+        const piece = text.slice(from, to);
+        if (from >= hit.start && to <= hit.end) {
+          const first = !quoteRef;
+          quoteRef = true;
+          return (
+            <mark
+              key={from}
+              ref={first ? mark : undefined}
+              data-quote=""
+              className="rounded-xs bg-accent-strong/25 px-0.5 font-semibold text-primary underline decoration-accent-strong decoration-2 underline-offset-2"
+            >
+              {piece}
+            </mark>
+          );
+        }
+        if (from >= charStart && to <= charEnd)
+          return (
+            <span key={from} className="bg-accent-soft">
+              {piece}
+            </span>
+          );
+        return piece;
+      })}
     </pre>
   );
 }

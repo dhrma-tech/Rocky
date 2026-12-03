@@ -262,6 +262,7 @@ function toResult(
     ...(v.verifierError ? { verifierError: v.verifierError } : {}),
     usage: v.usage,
     ...(outbound ? { outbound } : {}),
+    ...(v.dropped.drafted > 0 ? { dropped: v.dropped } : {}),
   };
   return v.notFound
     ? {

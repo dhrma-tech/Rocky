@@ -2,6 +2,8 @@ import {
   type AnswerSentence,
   type AskEvent,
   type Citation,
+  type Dropped,
+  type DropReason,
   type ModelAnswer,
   ModelAnswerSchema,
   type PathInfo,
@@ -130,6 +132,8 @@ export interface VerifiedAnswer {
   /** Sentences the model drafted, and how many passed both checks (M4 escalation, D-068). */
   drafted: number;
   passed: number;
+  /** Failed sentences by reason (roadmap I4). */
+  dropped: Dropped;
 }
 
 export interface AnswerOptions {
@@ -156,7 +160,7 @@ export async function answerOverChunks(
 ): Promise<VerifiedAnswer> {
   const onEvent = opts.onEvent ?? (() => {});
   let usage = ZERO_USAGE;
-  const none = { drafted: 0, passed: 0 };
+  const none = { drafted: 0, passed: 0, dropped: { drafted: 0, count: 0, byReason: [] } };
   if (opts.chunks.length === 0)
     return { answer: [], notFound: true, path: null, verifierPath: null, usage, ...none };
   // A local-only document anywhere in the context keeps every model call local (SECURITY.md).
@@ -185,15 +189,19 @@ export async function answerOverChunks(
   const byId = new Map(opts.chunks.map((c) => [c.id, c]));
 
   // Pass 1: deterministic quote check.
-  const status = new Map<number, { status: SentenceStatus; reason?: string }>();
+  const status = new Map<number, { status: SentenceStatus; reason?: string; drop?: DropReason }>();
   const toVerify: { i: number; text: string; quote: string }[] = [];
   for (const [i, s] of draft.sentences.entries()) {
     onEvent({ type: "draft_sentence", i, text: s.text, citations: s.citations });
     const cited = s.citations.map((id) => byId.get(id)).filter((c) => c !== undefined);
     if (cited.length === 0) {
-      status.set(i, { status: "unsupported", reason: "no valid citation" });
+      status.set(i, { status: "unsupported", reason: "no valid citation", drop: "no_citation" });
     } else if (!quoteMatches(s.quote, citedSourceTexts(deps.db, cited, s.quote))) {
-      status.set(i, { status: "unsupported", reason: "quote not found in cited chunks" });
+      status.set(i, {
+        status: "unsupported",
+        reason: "quote not found in cited chunks",
+        drop: "quote_mismatch",
+      });
     } else {
       toVerify.push({ i, text: s.text, quote: s.quote });
     }
@@ -222,15 +230,29 @@ export async function answerOverChunks(
         status.set(
           it.i,
           l
-            ? { status: l.label.toLowerCase() as SentenceStatus, reason: l.reason }
-            : { status: "unsupported", reason: "verifier returned no label" },
+            ? {
+                status: l.label.toLowerCase() as SentenceStatus,
+                reason: l.reason,
+                ...(l.label.toLowerCase() === "unsupported"
+                  ? { drop: "not_supported" as const }
+                  : {}),
+              }
+            : {
+                status: "unsupported",
+                reason: "verifier returned no label",
+                drop: "verifier_unavailable",
+              },
         );
       }
     } catch (err) {
       // Non-negotiable #4: an answer needs both passes. Unverified sentences are not shown.
       verifierError = err instanceof Error ? err.message : String(err);
       for (const it of toVerify)
-        status.set(it.i, { status: "unsupported", reason: "verifier unavailable" });
+        status.set(it.i, {
+          status: "unsupported",
+          reason: "verifier unavailable",
+          drop: "verifier_unavailable",
+        });
     }
   }
 
@@ -268,5 +290,37 @@ export async function answerOverChunks(
     usage,
     drafted: draft.sentences.length,
     passed: [...status.values()].filter((s) => s.status !== "unsupported").length,
+    dropped: droppedSummary(draft.sentences.length, status),
+  };
+}
+
+const DROP_ORDER: DropReason[] = [
+  "not_supported",
+  "quote_mismatch",
+  "no_citation",
+  "verifier_unavailable",
+];
+
+/** Counts of failed sentences by reason, in a fixed order (roadmap I4). */
+function droppedSummary(
+  drafted: number,
+  status: Map<number, { status: SentenceStatus; drop?: DropReason }>,
+): Dropped {
+  const counts = new Map<DropReason, number>();
+  let count = 0;
+  for (let i = 0; i < drafted; i++) {
+    const st = status.get(i);
+    if (st && st.status !== "unsupported") continue;
+    count++;
+    const r = st?.drop ?? "verifier_unavailable";
+    counts.set(r, (counts.get(r) ?? 0) + 1);
+  }
+  return {
+    drafted,
+    count,
+    byReason: DROP_ORDER.filter((r) => counts.has(r)).map((r) => ({
+      reason: r,
+      count: counts.get(r) as number,
+    })),
   };
 }

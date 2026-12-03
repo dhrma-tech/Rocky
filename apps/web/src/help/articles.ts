@@ -43,8 +43,8 @@ export const ARTICLES: Article[] = [
     summary: "Every sentence links to its source; open one to see the exact passage.",
     body: [
       'Open Ask (or press Ctrl+K and choose "Ask Rocky a question") and type your question.',
-      "Each sentence in the answer has a citation. Select it to open the source with the quoted passage highlighted.",
-      'Sentences Rocky couldn\'t match to a source are dropped, not shown. If nothing matched, you see "Not found in your sources" and the closest passages it found.',
+      "Each sentence in the answer has a citation. Select it to open the source: the passage is shaded and the exact quoted words are marked, on the PDF page or at the transcript's timestamp.",
+      'Sentences Rocky couldn\'t match to a source are dropped, not shown, and the answer says how many and why ("Rocky left out 1 of 3 drafted sentences because its source doesn\'t say it"). If nothing matched, you see "Not found in your sources" and the closest passages it found.',
       "On a local model an answer can take a minute or two. Settings > Model shows the speed measured on this computer.",
     ],
     words: "chat question citation source verify answer slow",
