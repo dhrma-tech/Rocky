@@ -127,6 +127,16 @@ export function provenanceOf(
 }
 const EXECUTE_TIMEOUT_MS = 120_000;
 
+/** `agent:<ULID>`: a proposal from another agent through the MCP gateway (roadmap D1). */
+export const AGENT_ORIGIN = /^agent:[0-9A-Z]{26}$/;
+
+/**
+ * Another agent wrote the payload, so its proposal always gets strict review: approving it needs
+ * the "I checked where this came from" acknowledgement, and no rule can approve it (policy.ts).
+ */
+const reviewFor = (origin: string, fromSources: ReviewLevel): ReviewLevel =>
+  AGENT_ORIGIN.test(origin) ? "strict" : fromSources;
+
 /**
  * The approval queue (specs/actions.md) and the only code that may run an executor
  * (non-negotiable #1). Approval binds to sha256(canonical(payload)); execute re-checks it.
@@ -236,8 +246,10 @@ export class ActionService {
 
   propose(input: ProposeInput): ActionRecord {
     const routine = input.origin.startsWith("routine:");
+    // Roadmap D1 (D-073): another agent, through the MCP gateway, after its scope was checked.
+    const agent = AGENT_ORIGIN.test(input.origin);
     // Ingest, extraction and other system steps never create proposals (specs/actions.md).
-    if (input.origin !== "user_turn" && !routine)
+    if (input.origin !== "user_turn" && !routine && !agent)
       throw new ActionError("ORIGIN_FORBIDDEN", `Origin "${input.origin}" cannot propose actions`);
     const def = this.def(input.type);
     if (input.allowedTypes && !input.allowedTypes.includes(input.type)) {
@@ -278,7 +290,7 @@ export class ActionService {
           now,
           now,
         );
-      this.audit("action_proposed", routine ? "routine" : "user", id, {
+      this.audit("action_proposed", routine ? "routine" : agent ? "system" : "user", id, {
         payload,
         meta: { type: def.type, origin: input.origin },
       });
@@ -287,7 +299,7 @@ export class ActionService {
         type: def.type,
         actionClass: this.rules.classOf(def.type, payload),
         payload,
-        review: provenanceOf(this.db, citations.data).review,
+        review: reviewFor(input.origin, provenanceOf(this.db, citations.data).review),
         origin: input.origin,
       });
     })();
@@ -369,7 +381,10 @@ export class ActionService {
         "HASH_MISMATCH",
         "The action changed since you viewed it. Review it again before approving.",
       );
-    const { review } = provenanceOf(this.db, JSON.parse(r.citations) as Citation[]);
+    const review = reviewFor(
+      r.origin,
+      provenanceOf(this.db, JSON.parse(r.citations) as Citation[]).review,
+    );
     if (review === "strict" && !opts.acknowledgeSources)
       throw new ActionError(
         "REVIEW_REQUIRED",
@@ -546,7 +561,8 @@ export class ActionService {
     } catch {
       // A payload the definition can't describe still shows raw in the card.
     }
-    const { provenance, review } = provenanceOf(this.db, citations);
+    const { provenance, review: sourceReview } = provenanceOf(this.db, citations);
+    const review = reviewFor(r.origin, sourceReview);
     const suspicious = provenance.some((p) => p.flags.length > 0);
     return {
       id: r.id,

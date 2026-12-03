@@ -1,11 +1,14 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { type AppConfig, CommitmentStatusSchema, SourceTypeSchema } from "@rocky/contracts";
 import {
+  type AgentProposal,
+  type AgentReceipt,
   type Db,
   type Embedder,
   listCommitments,
   listDecisions,
   listNotebooks,
+  type McpAgent,
   type RetrievedChunk,
   retrieve,
   UNTRUSTED_RULE,
@@ -21,6 +24,20 @@ export interface RockyMcpDeps {
   config: () => AppConfig;
   version?: string;
   now?: () => number;
+  /**
+   * Roadmap D1 (D-073): set when the client authenticated as a registered agent. Only then are
+   * propose_action and get_receipt offered. The host (daemon or CLI) supplies these functions;
+   * this package never touches the ActionService itself.
+   */
+  agent?: AgentGateway | undefined;
+}
+
+export interface AgentGateway {
+  agent: McpAgent;
+  /** Action types in this agent's scope. */
+  capabilities: () => { type: string; title: string; connector: string }[];
+  propose: (p: AgentProposal) => AgentReceipt;
+  receipt: (actionId: string) => AgentReceipt;
 }
 
 const MAX_RESULTS = 20;
@@ -341,5 +358,86 @@ export function createRockyMcpServer(deps: RockyMcpDeps): McpServer {
     },
   );
 
+  if (deps.agent) registerAgentTools(server, deps.agent, guard);
   return server;
+}
+
+/** A receipt as text; an executor's result came from another service, so it stays wrapped. */
+function receiptText(r: AgentReceipt): string {
+  const lines = [
+    `Proposal ${r.actionId} (${r.type}): ${r.status}. ${r.next}`,
+    `Payload SHA-256: ${r.payloadHash}`,
+    r.approvedAt ? `Approved: ${iso(r.approvedAt)}` : "",
+    r.error ? `Error: ${r.error}` : "",
+    `Audit trail: ${r.audit.map((a) => `#${a.seq} ${a.event} ${iso(a.at)} ${a.rowHash.slice(0, 16)}`).join("; ")}`,
+  ].filter(Boolean);
+  const result =
+    r.result === null || r.result === undefined
+      ? ""
+      : `\n\n${wrapUntrusted(JSON.stringify(r.result), { id: r.actionId, source: "action result" })}`;
+  return lines.join("\n") + result;
+}
+
+function registerAgentTools(
+  server: McpServer,
+  gw: AgentGateway,
+  guard: () => { hidden: Set<string>; allow: boolean } | ToolResult,
+): void {
+  const scope = () =>
+    gw
+      .capabilities()
+      .map((c) => `${c.type} (${c.title})`)
+      .join(", ") || "none";
+  server.registerTool(
+    "propose_action",
+    {
+      title: "Propose an action for the user to approve",
+      description:
+        "Put a write (e.g. a GitHub issue, a Gmail draft) into the user's Rocky approval queue. Nothing runs until the user approves this exact payload; you get a receipt with its id and payload hash. Cite the passages (chunk ids from search_memory or get_document) that motivate it. Email is never sent, only drafted. " +
+        `Action types this agent may propose: ${scope()}.`,
+      inputSchema: z.object({
+        type: z.string().min(1).max(80).describe("An action type from the list above."),
+        payload: z
+          .record(z.string(), z.unknown())
+          .describe("The action's fields, as that action type expects them."),
+        citeChunkIds: z
+          .array(z.string().min(1).max(40))
+          .min(1)
+          .max(20)
+          .describe("Ids of the passages that motivate this action."),
+        quotes: z
+          .array(z.string().max(300))
+          .max(20)
+          .optional()
+          .describe("Optional: the words from each passage, in the same order."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ type, payload, citeChunkIds, quotes }) => {
+      const g = guard();
+      if ("content" in g) return g;
+      try {
+        return text(receiptText(gw.propose({ type, payload, citeChunkIds, quotes })));
+      } catch (err) {
+        return fail(`Not proposed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    },
+  );
+  server.registerTool(
+    "get_receipt",
+    {
+      title: "Get a proposal's receipt",
+      description:
+        "The status of one of your proposals (draft, approved, executed, failed, rejected), its payload hash, result and audit trail.",
+      inputSchema: z.object({ actionId: z.string().min(1).max(40) }),
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ actionId }) => {
+      try {
+        return text(receiptText(gw.receipt(actionId)));
+      } catch (err) {
+        return fail(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
 }

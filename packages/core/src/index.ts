@@ -4,6 +4,7 @@ export * from "./actions/registry.ts";
 export * from "./actions/scheduler.ts";
 export * from "./actions/service.ts";
 export * from "./actions/types.ts";
+export * from "./agents/gateway.ts";
 export * from "./assistant/ask.ts";
 export * from "./assistant/brief.ts";
 export * from "./assistant/conversations.ts";

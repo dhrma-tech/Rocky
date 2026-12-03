@@ -86,7 +86,8 @@ describe("migrations from 006 on are reversible", () => {
       fileDb.close();
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+    // Undoes every migration since 006 (one per roadmap feature), each with a backup first.
+  }, 30_000);
 });
 
 describe("emitters", () => {

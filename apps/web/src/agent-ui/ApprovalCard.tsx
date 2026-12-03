@@ -225,8 +225,10 @@ export function ApprovalCard({
       {strict && a.status === "draft" && (
         <div className="rk-approval__strict">
           <p style={{ margin: 0 }} className="rk-approval__strict-title">
-            <TriangleAlert size={16} strokeWidth={1.5} aria-hidden /> Drafted from text someone else
-            may have written
+            <TriangleAlert size={16} strokeWidth={1.5} aria-hidden />{" "}
+            {a.origin.startsWith("agent:")
+              ? "Proposed by another agent, not by you or Rocky"
+              : "Drafted from text someone else may have written"}
           </p>
           <ul>
             {a.provenance.map((p) => (

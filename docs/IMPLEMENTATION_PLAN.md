@@ -69,7 +69,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | X5 | Drop hero cards, curved gallery, Product dropdown | n/a (do not build); remove if present in landing | `apps/landing` | P4 | — | Time goes to real screenshots and a short demo | S |
 | X6 | No hosted tier, telemetry, training | n/a (invariant) | — | — | — | No backend; no telemetry | — |
 | X7 | No voice, avatars, multi-agent orchestration | n/a (do not build) | — | — | — | — | — |
-| D1 | MCP trust gateway | missing (read-only MCP exists) | `packages/mcp` | P4 | A4, D2, I1 | `propose_action` and `get_receipt`; reuse approval queue + audit; per-agent tokens scoped to connectors and action classes; setup recipes; directory listings | M |
+| D1 | MCP trust gateway | done (D-073; directory listings are the owner's step) | `packages/mcp` | P4 | A4, D2, I1 | `propose_action` and `get_receipt`; reuse approval queue + audit; per-agent tokens scoped to connectors and action classes; setup recipes; directory listings | M |
 | D2 | Receipts / audit verify + export | done (D-072) | `packages/core/src/audit`, CLI | P4 | — | Verify command, JSON/PDF export, optional head anchoring to a public git commit; evidence pack per action (sources, payload, approver, time, result) | M |
 | D3 | Fail-closed answers as brand | partial (Not found + verifier exist) | landing, I2, I4 | P4 | I2, I4 | 'Not found' and dropped sentences visible; published faithfulness numbers; 'verified mode' callable by other tools | S |
 | D4 | Memory you own and can move | partial (5 social importers) | `packages/importers` | P4 | A5 | ChatGPT and Claude archive importers (formats validated first) with A5 provenance; clean export | M |

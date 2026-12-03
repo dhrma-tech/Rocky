@@ -22,6 +22,7 @@ import {
   Table,
   useToast,
 } from "../ui/index.tsx";
+import { AgentsSettings } from "./AgentsSettings.tsx";
 import { DevicesSettings } from "./DevicesSettings.tsx";
 import "./screens.css";
 
@@ -125,6 +126,7 @@ export function SettingsPage() {
             />
           )}
           {cat === "devices" && <DevicesSettings />}
+          {cat === "agents" && <AgentsSettings />}
           {cat === "appearance" && <Appearance />}
           {cat === "advanced" && <Advanced ollama={settings.data.ollama.baseUrl} />}
           {cat === "about" && <About />}

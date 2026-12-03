@@ -781,3 +781,44 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+/* Settings › Other agents (roadmap D1). */
+.rk-agents {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-agents__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.rk-agents__form {
+  display: grid;
+  gap: var(--space-4);
+}
+.rk-agents__set {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rk-agents__set legend {
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+.rk-agents__token {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+}

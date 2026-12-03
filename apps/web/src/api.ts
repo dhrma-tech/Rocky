@@ -765,6 +765,31 @@ export const files = {
     call<{ deleted: true }>(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
 
+// --- Other agents (roadmap D1, D-073) ---
+
+export type AgentClass = "write" | "send" | "spend" | "delete";
+export interface McpAgentView {
+  id: string;
+  name: string;
+  connectors: string[];
+  actionClasses: AgentClass[];
+  createdAt: number;
+  lastUsedAt: number | null;
+  revokedAt: number | null;
+}
+
+export const agents = {
+  list: () => call<{ agents: McpAgentView[] }>("/agents"),
+  /** The token is in this response only. */
+  create: (a: { name: string; connectors: string[]; actionClasses: AgentClass[] }) =>
+    call<{ agent: McpAgentView; token: string }>("/agents", {
+      method: "POST",
+      body: JSON.stringify(a),
+    }),
+  revoke: (id: string) =>
+    call<McpAgentView>(`/agents/${encodeURIComponent(id)}/revoke`, { method: "POST" }),
+};
+
 // --- Web pages (roadmap A11, UI spec 9) ---
 
 export const web = {

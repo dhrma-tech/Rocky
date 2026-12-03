@@ -387,6 +387,24 @@ program
     process.exitCode = await openCommand({ dataDir: dataDir() });
   });
 
+program
+  .command("agents")
+  .description("other agents that may propose actions through MCP: add, list, revoke")
+  .argument("<action>", "add | list | revoke")
+  .argument("[nameOrId]", "with add: a name; with revoke: the agent id")
+  .option("--connectors <ids>", "with add: connectors it may propose for, comma-separated")
+  .option("--classes <classes>", "with add: write (default), send, spend, delete")
+  .action(
+    async (
+      action: string,
+      arg: string | undefined,
+      opts: { connectors?: string; classes?: string },
+    ) => {
+      const { agentsCommand } = await import("./agents.ts");
+      process.exitCode = await agentsCommand(action, arg, { ...opts, dataDir: dataDir() });
+    },
+  );
+
 const auditCmd = program.command("audit").description("audit log tools");
 auditCmd
   .command("verify")

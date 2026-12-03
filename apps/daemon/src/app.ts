@@ -18,11 +18,15 @@ import {
   SettingsUpdateSchema,
 } from "@rocky/contracts";
 import {
+  AgentCreateSchema,
   APPROVAL_HOLD_MS,
   addWatchedFolder,
+  agentGateway,
   auditHead,
+  authenticateAgent,
   blobPath,
   type ChannelHost,
+  createAgent,
   createConversation,
   deleteConversation,
   deleteData,
@@ -33,6 +37,7 @@ import {
   getConversation,
   ingestPath,
   lastAnchor,
+  listAgents,
   listConversations,
   listWatchedFolders,
   loadPolicy,
@@ -41,6 +46,7 @@ import {
   type Runtime,
   redact,
   removeWatchedFolder,
+  revokeAgent,
   runDoctor,
   SECRET_NAMES,
   type SecretName,
@@ -205,6 +211,27 @@ export function createApp({
 
   registerPairRoute(app, { rt, auth });
 
+  // Roadmap D1 (D-073): MCP for other agents. A per-agent token (not the install token) adds
+  // propose_action and get_receipt to the read-only tools, scoped to the agent's connectors and
+  // action classes. Not from a phone, and not from a browser (an agent sends no Origin).
+  app.all("/agent/mcp", async (c) => {
+    if (auth.isRemote(c))
+      return c.json({ error: "only on the computer Rocky runs on", code: "LOCAL_ONLY" }, 403);
+    if (c.req.header("origin"))
+      return c.json({ error: "not for browsers", code: "FORBIDDEN" }, 403);
+    const m = /^Bearer\s+(\S+)$/i.exec(c.req.header("authorization") ?? "");
+    const agent = m?.[1] ? authenticateAgent(rt.db, m[1]) : null;
+    if (!agent)
+      return c.json({ error: "unknown or revoked agent token", code: "UNAUTHORIZED" }, 401);
+    return createRockyMcpHttpHandler({
+      db: rt.db,
+      embedder: rt.embedder,
+      config: () => rt.config,
+      version: VERSION,
+      agent: agentGateway({ db: rt.db, actions: rt.actions, registry: rt.registry }, agent),
+    }).fetch(c.req.raw) as Promise<Response>;
+  });
+
   const api = new Hono();
   api.use("*", auth.apiGuard());
 
@@ -317,6 +344,15 @@ export function createApp({
     return c.json({ entries, nextCursor: entries.length === limit && last ? last.seq : null });
   });
   api.post("/audit/verify", (c) => c.json(verifyAuditChain(rt.db)));
+  // Agents that may propose through MCP (roadmap D1). The token is in the create response only.
+  api.get("/agents", auth.localOnly(), (c) => c.json({ agents: listAgents(rt.db) }));
+  api.post("/agents", auth.localOnly(), async (c) => {
+    const created = createAgent(rt.db, await body(c, AgentCreateSchema));
+    return c.json(created, 201);
+  });
+  api.post("/agents/:id/revoke", auth.localOnly(), (c) =>
+    c.json(revokeAgent(rt.db, c.req.param("id"))),
+  );
   // Roadmap D2 (D-072): the whole chain as a file anyone can check with `rocky audit verify --file`.
   api.get("/audit/export", (c) => {
     const exp = exportAudit(rt.db, { includePayloads: c.req.query("payloads") === "1" });

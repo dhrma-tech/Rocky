@@ -38,12 +38,14 @@ describe("package boundaries", () => {
     ).toEqual([]);
   });
 
+  // Roadmap D1 (D-073): an agent may propose only through the AgentGateway its host injects;
+  // the package itself never reaches the ActionService, the gateway functions or agent tokens.
   it("the MCP server is read-only: no actions, executors, connectors, deletion or writes", () => {
     const root = path.join(pkgs, "mcp/src");
     expect(
       offenders(
         root,
-        /\b(ActionService|actions\.(propose|approve|execute)|registry|deleteData|upsertDocument|connectors\.|appendAudit)\b|@rocky\/connectors|@rocky\/connector-sdk/,
+        /\b(ActionService|actions\.(propose|approve|execute)|registry|deleteData|upsertDocument|connectors\.|appendAudit|agentPropose|agentReceipt|createAgent|authenticateAgent|agentGateway)\b|@rocky\/connectors|@rocky\/connector-sdk/,
       ),
     ).toEqual([]);
     // Every SQL statement it runs is a SELECT.

@@ -1,4 +1,11 @@
-import { keychainSecrets, loadAppConfig, openRuntime, resolveDataDir } from "@rocky/core";
+import {
+  agentGateway,
+  authenticateAgent,
+  keychainSecrets,
+  loadAppConfig,
+  openRuntime,
+  resolveDataDir,
+} from "@rocky/core";
 
 /**
  * `rocky mcp`: Rocky's read-only tools over stdio for an MCP client such as Claude Code
@@ -16,10 +23,29 @@ export async function mcpCommand(opts: {
   console.log = console.error;
   console.info = console.error;
   const rt = await openRuntime({ dataDir: dir });
+  // Roadmap D1: with an agent token in ROCKY_AGENT_TOKEN (never an argument, which other users
+  // can see in the process list), propose_action and get_receipt are offered too.
+  const envToken = process.env.ROCKY_AGENT_TOKEN?.trim();
+  let gateway: ReturnType<typeof agentGateway> | undefined;
+  if (envToken) {
+    const agent = authenticateAgent(rt.db, envToken);
+    if (!agent) {
+      console.error("ROCKY_AGENT_TOKEN is not a live agent token (rocky agents list).");
+      rt.close();
+      return 1;
+    }
+    const { registerConnectors } = await import("@rocky/daemon");
+    await registerConnectors(rt, (m) => console.error(m));
+    gateway = agentGateway({ db: rt.db, actions: rt.actions, registry: rt.registry }, agent);
+    console.error(
+      `Serving as agent ${agent.name}: it may propose for ${agent.connectors.join(", ")}.`,
+    );
+  }
   const { serveRockyStdio } = await import("@rocky/mcp");
   const handle = serveRockyStdio({
     db: rt.db,
     embedder: rt.embedder,
+    ...(gateway ? { agent: gateway } : {}),
     // Re-read per call: a localOnly switch made in the daemon applies here too.
     config: () => {
       try {

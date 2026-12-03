@@ -830,6 +830,38 @@ test("devices: add the Tailscale name, make a pairing code, sign a phone out aft
   await expect.poll(() => writes.filter((w) => w.endsWith("/revoke"))).toHaveLength(1);
 });
 
+test("settings › other agents: add shows the token once, revoke asks first", async ({ page }) => {
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() !== "GET" && r.url().includes("/agents"))
+      writes.push(`${r.method()} ${new URL(r.url()).pathname}`);
+  });
+  await mockApi(page, "populated");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/settings?section=agents");
+  await expect(page.getByText("May propose write for github")).toBeVisible();
+  const problems: string[] = [];
+  await check(page, "agents", problems);
+  expect(problems).toEqual([]);
+  await expect(page.getByRole("button", { name: "Add agent" })).toBeDisabled();
+  await page.getByLabel("Name").fill("Hermes");
+  await page.getByRole("checkbox", { name: "github" }).check({ force: true });
+  await page.getByRole("button", { name: "Add agent" }).click();
+  const shown = page.getByRole("dialog", { name: "Hermes can now propose" });
+  await expect(shown.getByText(`rk_agent_${"A".repeat(43)}`, { exact: true })).toBeVisible();
+  await expect(shown.getByText(/claude mcp add --transport http rocky-agent/)).toBeVisible();
+  await shown.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Revoke" }).click();
+  expect(writes).toEqual(["POST /api/v1/agents"]);
+  await page
+    .getByRole("dialog", { name: "Revoke Claude Code?" })
+    .getByRole("button", { name: "Revoke" })
+    .click();
+  await expect
+    .poll(() => writes)
+    .toEqual(["POST /api/v1/agents", "POST /api/v1/agents/01JAGENT000000000000000001/revoke"]);
+});
+
 test("pair: six digits and a name pair the phone, a wrong code says why", async ({ page }) => {
   const sent: unknown[] = [];
   let ok = false;

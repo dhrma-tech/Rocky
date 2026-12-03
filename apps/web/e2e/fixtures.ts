@@ -671,6 +671,49 @@ export async function mockApi(page: Page, scenario: Scenario) {
       return json(route, { revealed: true });
     if (path.startsWith("/documents/") && method === "DELETE")
       return json(route, { deleted: true });
+    if (path === "/agents" && method === "POST") {
+      const b = route.request().postDataJSON() as Record<string, unknown>;
+      return json(
+        route,
+        {
+          agent: {
+            id: "01JAGENT000000000000000002",
+            createdAt: NOW,
+            lastUsedAt: null,
+            revokedAt: null,
+            ...b,
+          },
+          token: `rk_agent_${"A".repeat(43)}`,
+        },
+        201,
+      );
+    }
+    if (path === "/agents")
+      return json(route, {
+        agents: full
+          ? [
+              {
+                id: "01JAGENT000000000000000001",
+                name: "Claude Code",
+                connectors: ["github"],
+                actionClasses: ["write"],
+                createdAt: NOW - 86_400_000,
+                lastUsedAt: NOW - 600_000,
+                revokedAt: null,
+              },
+            ]
+          : [],
+      });
+    if (path.startsWith("/agents/") && path.endsWith("/revoke"))
+      return json(route, {
+        id: "01JAGENT000000000000000001",
+        name: "Claude Code",
+        connectors: ["github"],
+        actionClasses: ["write"],
+        createdAt: NOW,
+        lastUsedAt: null,
+        revokedAt: NOW,
+      });
     if (path === "/web/captures" && method === "POST")
       return json(route, { jobId: "01JWEBJOB00000000000000001" }, 202);
     if (path.endsWith("/screenshot") && path.startsWith("/web/snapshots/"))
