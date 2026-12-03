@@ -150,7 +150,7 @@ test("saved conversation, empty state, run card and failed send pass axe at thre
     await expect(page.getByText("Every statement checked against its source")).toBeVisible();
     // Roadmap I4: what verification left out, and why.
     await expect(
-      page.getByText("Rocky left out 1 of 2 drafted sentences 1 because its source doesn't say it."),
+      page.getByText("Rocky left out 1 of 2 drafted sentences because its source doesn't say it."),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /cited 1 source/ })).toBeVisible();
     await shoot("populated", width);

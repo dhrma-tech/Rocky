@@ -66,15 +66,16 @@ const WHY: Record<DropReason, [string, string]> = {
  */
 export function DroppedNote({ dropped }: { dropped: Dropped | undefined }) {
   if (!dropped || dropped.count === 0) return null;
-  const parts = dropped.byReason.map(
-    (r) => `${r.count} because ${WHY[r.reason][r.count === 1 ? 0 : 1]}`,
-  );
-  const one = dropped.byReason.length === 1;
+  const why = (r: Dropped["byReason"][number]) => WHY[r.reason][r.count === 1 ? 0 : 1];
+  const [only] = dropped.byReason;
+  const tail =
+    dropped.byReason.length === 1 && only
+      ? ` because ${why(only)}.`
+      : `: ${dropped.byReason.map((r) => `${r.count} because ${why(r)}`).join(", ")}.`;
+  const noun = dropped.drafted === 1 ? "sentence" : "sentences";
   return (
     <p className="rk-verify rk-verify--dropped">
-      Rocky left out {dropped.count} of {dropped.drafted} drafted sentence
-      {dropped.drafted === 1 ? "" : "s"}
-      {one ? ` ${parts[0]}.` : `: ${parts.join(", ")}.`}
+      {`Rocky left out ${dropped.count} of ${dropped.drafted} drafted ${noun}${tail}`}
     </p>
   );
 }
