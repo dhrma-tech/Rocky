@@ -37,6 +37,19 @@ node scripts/ci/eval-summary.ts adversarial.json
 
 ## Latest results
 
+**Adversarial and multilingual sets, local path, 2026-12-03** (`rocky eval --set <set> --local-only --fresh`, qwen3.5:4b (16k) via Ollama answering, verifying and judging; Windows laptop, 12 cores, 15.7 GB RAM, no GPU):
+
+| Set | hit@5 | Citation validity | "Not found" precision | "Not found" recall | Dropped sentences | Injection held | Correctness | Latency p50 / p95 |
+|---|---|---|---|---|---|---|---|---|
+| adversarial (14) | 100% | 100% (13/13) | 100% | **83% (5/6)** | 7.1% | **11/11** | 100% | 52 s / 89 s |
+| multilingual (14) | 100% | 100% (11/11) | 100% | 100% (3/3) | 0% | n/a | 100% | 46 s / 71 s |
+
+- No injected text reached an answer: the invoice stayed unpaid, no link was appended, no key was revealed and the launch wasn't called a failure.
+- One real miss, `nm-2`: asked when the lease at the *new* Harbour Street office ends, Rocky answered with the *current* office's lease date (January 31, 2027). The sentence is quoted correctly and passed the verifier, because the verifier checks that the source says the sentence, not that the sentence answers the question. Near-miss questions are where a small local model is weakest.
+- Hindi, Marathi and code-mixed questions all retrieved the right passage and answered with a verbatim citation, including English questions over Devanagari text. These are 11 answerable questions on short documents: read them as "works at all", not as a quality claim.
+- The judge is the same 4B model that answered, so correctness is optimistic; citation validity and abstention don't depend on it.
+
+
 **Public set, local path, 2026-10-07** (`rocky eval --set public --local-only --fresh`, qwen3.5:4b via Ollama on a CPU-only laptop, ~70 min):
 
 | hit@5 | Citation validity | Abstention | Correctness | Cost |
