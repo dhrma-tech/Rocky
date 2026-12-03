@@ -53,6 +53,8 @@ General rules:
 | Instagram | "Download your information" JSON, `messages/inbox/*/message_*.json` (text is Latin-1-escaped UTF-8, so it needs decoding) | thread + timestamp |
 | X | Archive `data/tweets.js`, a JS assignment wrapper (`window.YTD.tweets.part0 = [...]`) | tweet id |
 | LinkedIn | CSVs: `messages.csv`, `Connections.csv` | conversation id + date |
+| ChatGPT | `conversations.json`: conversations with a `mapping` tree of messages (`author.role`, `content.parts`) | message id |
+| Claude | `conversations.json`: conversations with `chat_messages` (or `messages`), each with `sender` (or `role`) and `text` or text blocks | message uuid |
 
 Formats drift. Each parser has fixtures per known version and fails with a clear message naming the unrecognized file.
 
@@ -63,6 +65,7 @@ Decisions (Phase 8):
 - **Discord:** snowflake ids are bare JSON numbers above 2^53 and are quoted before parsing. The package holds only your own messages.
 - **Instagram:** strings are re-decoded when they are Latin-1-escaped UTF-8; real Unicode is left alone. Same-millisecond messages get `#2`, `#3` suffixes.
 - **LinkedIn:** `Connections.csv` starts with a "Notes:" preamble; the header row is found by its "First Name" column. Connections become one document with row anchors.
+- **ChatGPT and Claude (roadmap D4, D-076):** neither vendor publishes a schema; the parsers follow the layouts community parsers document (checked 2026-12-03) and accept the known variants. ChatGPT conversations are trees (edits and regenerations are branches), so only the path from `current_node` to the root is imported, as the user last saw it; tool calls, images and hidden system messages are skipped. Your messages are authored "You", the assistant's keep its name, and the document is marked `meta.assistant`: memory suggestions from it may quote only your own lines, never the assistant's (A5: no model output stored as a fact about you).
 - **Zips** are streamed and only `.txt/.json/.js/.csv` entries are inflated (text capped at 512 MB), so a multi-GB WhatsApp export with media never sits in memory.
 
 ## Not built (community plugin candidates)

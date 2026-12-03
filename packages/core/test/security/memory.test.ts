@@ -234,4 +234,39 @@ describe("memory proposals", () => {
     expect(r.dropped.map((d) => d.fact)).toEqual(["Dana is a decision maker", "x"]);
     expect(listMemory(dir)).toEqual([]);
   });
+
+  // Roadmap D4 (D-076): in an imported ChatGPT or Claude chat, the assistant's words are model
+  // output; only the user's own lines can become facts about them.
+  it("never takes an imported assistant's reply as a fact about you", async () => {
+    const svc = world();
+    const text =
+      "**You** (08:00 UTC): I'm vegetarian and I live in Pune.\n\n**ChatGPT** (08:01 UTC): You are a night owl who loves spicy food.";
+    const { text: t, blocks } = markdownBlocks(text);
+    const id = upsertDocument(db, {
+      parsed: {
+        title: "ChatGPT · Food · 2026-11",
+        sourceType: "chat",
+        text: t,
+        units: [{ anchor: { kind: "text" }, start: 0, end: t.length, blocks }],
+        meta: { assistant: "ChatGPT" },
+      },
+      externalId: "chatgpt-1",
+    }).documentId;
+    const { fetch } = fakeProviders(() => ({
+      facts: [
+        { file: "preferences.md", fact: "Is vegetarian", chunkRef: "c1", quote: "I'm vegetarian" },
+        {
+          file: "preferences.md",
+          fact: "Loves spicy food",
+          chunkRef: "c1",
+          quote: "loves spicy food",
+        },
+      ],
+    }));
+    const r = await suggestMemories({ db, router: harness(db, fetch).router, actions: svc }, id);
+    expect(r.proposed.map((p) => (p.payload as { fact: string }).fact)).toEqual(["Is vegetarian"]);
+    expect(r.dropped).toEqual([
+      { fact: "Loves spicy food", reason: "that's ChatGPT's reply, not something you said" },
+    ]);
+  });
 });

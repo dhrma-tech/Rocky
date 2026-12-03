@@ -95,9 +95,11 @@ export async function suggestMemories(
       .all(documentId) as Omit<RefChunk, "ref">[],
   );
   if (!blocks.length) throw Object.assign(new Error("Document not found"), { code: "NOT_FOUND" });
-  const doc = deps.db.prepare("select local_only from documents where id = ?").get(documentId) as
-    | { local_only: number }
-    | undefined;
+  const doc = deps.db
+    .prepare(
+      "select local_only, json_extract(meta, '$.assistant') as assistant from documents where id = ?",
+    )
+    .get(documentId) as { local_only: number; assistant: string | null } | undefined;
   const run = await deps.router.run({
     task: "memory_suggest",
     origin: "user_turn",
@@ -111,6 +113,15 @@ export async function suggestMemories(
     const cite: Citation | null = citeRef(blocks, s.chunkRef, s.quote);
     if (!cite) {
       out.dropped.push({ fact: s.fact, reason: "its quote isn't in the document" });
+      continue;
+    }
+    // Roadmap D4/A5: in an imported ChatGPT or Claude chat, only your own lines are facts about
+    // you; the assistant's replies are model output.
+    if (doc?.assistant && quotedAuthor(blocks, s.chunkRef, s.quote) !== "You") {
+      out.dropped.push({
+        fact: s.fact,
+        reason: `that's ${doc.assistant}'s reply, not something you said`,
+      });
       continue;
     }
     try {
@@ -129,4 +140,12 @@ export async function suggestMemories(
     }
   }
   return out;
+}
+
+/** Who wrote the chat line ("**Name** (time): …") that holds the quote, or null. */
+export function quotedAuthor(blocks: RefChunk[], ref: string, quote: string): string | null {
+  const block = blocks.find((b) => b.ref === ref);
+  const q = quote.trim().toLowerCase();
+  const line = block?.text.split(/\n+/).find((l) => l.toLowerCase().includes(q));
+  return line ? (/^\*\*(.+?)\*\* \(/.exec(line.trim())?.[1] ?? null) : null;
 }

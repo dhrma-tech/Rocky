@@ -7,6 +7,8 @@ const LABEL: Record<ArchiveFormat, string> = {
   instagram: "Instagram",
   x: "X",
   linkedin: "LinkedIn",
+  chatgpt: "ChatGPT",
+  claude: "Claude",
 };
 
 /** A new unit starts after this much silence, or once a unit holds this much text. */

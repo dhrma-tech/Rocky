@@ -109,7 +109,7 @@ pnpm rocky actions run <id>
 Chat exports (web UI → Connectors → Import an export, or the CLI). Media inside an export is skipped:
 
 ```sh
-pnpm rocky import "WhatsApp Chat - Sam.zip"      # also: Discord package, Instagram JSON, X archive, LinkedIn CSVs
+pnpm rocky import "WhatsApp Chat - Sam.zip"      # also: Discord, Instagram, X, LinkedIn, ChatGPT, Claude exports
 ```
 
 Use your memory from Claude Code (or any MCP client). The tools are read-only and every result is wrapped as untrusted data:

@@ -1,3 +1,4 @@
+import { isChatGpt, isClaude, parseChatGpt, parseClaude } from "./assistants.ts";
 import { isDiscord, parseDiscord } from "./discord.ts";
 import { isInstagram, parseInstagram } from "./instagram.ts";
 import { isLinkedIn, parseLinkedIn } from "./linkedin.ts";
@@ -24,6 +25,8 @@ const PARSERS: Record<ArchiveFormat, (a: ArchiveFiles) => ParsedArchive> = {
   instagram: parseInstagram,
   x: parseX,
   linkedin: parseLinkedIn,
+  chatgpt: parseChatGpt,
+  claude: parseClaude,
 };
 
 /** Recognizes an export by its file layout; throws UnrecognizedArchive naming what it saw. */
@@ -33,13 +36,15 @@ export function detectArchive(archive: ArchiveFiles): ArchiveFormat {
   if (isDiscord(paths)) return "discord";
   if (isX(paths)) return "x";
   if (isLinkedIn(archive)) return "linkedin";
+  if (isChatGpt(archive)) return "chatgpt";
+  if (isClaude(archive)) return "claude";
   const decoder = new TextDecoder();
   for (const [p, b] of archive.files)
     if (/\.txt$/i.test(p) && looksLikeWhatsApp(decoder.decode(b.subarray(0, 4096))))
       return "whatsapp";
   const seen = paths.slice(0, 5).join(", ") || "no text files";
   throw new UnrecognizedArchive(
-    `Not a recognized export (WhatsApp .txt/zip, Discord package, Instagram JSON, X archive, LinkedIn CSVs). Found: ${seen}${paths.length > 5 ? `, … (${paths.length} files)` : ""}`,
+    `Not a recognized export (WhatsApp .txt/zip, Discord package, Instagram JSON, X archive, LinkedIn CSVs, ChatGPT or Claude conversations.json). Found: ${seen}${paths.length > 5 ? `, … (${paths.length} files)` : ""}`,
   );
 }
 

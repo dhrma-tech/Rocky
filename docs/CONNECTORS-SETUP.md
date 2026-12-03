@@ -111,7 +111,7 @@ Notion Calendar has no API. It shows your Google Calendar and Notion databases, 
 
 Turn this connector on and enter the Google account Notion Calendar uses. Google Calendar events on Home then get an **Open in Notion Calendar** link.
 
-## Chat exports (WhatsApp, Discord, Instagram, X, LinkedIn)
+## Chat exports (WhatsApp, Discord, Instagram, X, LinkedIn, ChatGPT, Claude)
 
 These apps have no API Rocky can use, so you import an export file once (and again later to add newer messages). Import on the Connectors page (**Import an export**) or with `rocky import <file or folder>`. The format is detected; `--format` forces one.
 
@@ -122,6 +122,8 @@ These apps have no API Rocky can use, so you import an export file once (and aga
 | Instagram | Accounts Center → Your information and permissions → Download your information → **JSON** format | The `.zip`, or its unpacked folder |
 | X | Settings → Your account → Download an archive of your data | The `.zip`, or its unpacked folder |
 | LinkedIn | Settings → Data privacy → Get a copy of your data (Messages, Connections) | The `.zip`, or `messages.csv` / `Connections.csv` |
+| ChatGPT | Settings → Data controls → Export data; the link arrives by email | The `.zip`, or its `conversations.json` |
+| Claude | Settings → Privacy → Export data (web or desktop app, not mobile); the link arrives by email | The `.zip`, or its `conversations.json` |
 
 How it works:
 - The file is read on this machine. Photos, voice notes and videos inside an export are skipped without being unpacked.

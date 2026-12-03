@@ -1,6 +1,14 @@
 import type { SourceDocument } from "@rocky/connector-sdk";
 
-export const ARCHIVE_FORMATS = ["whatsapp", "discord", "instagram", "x", "linkedin"] as const;
+export const ARCHIVE_FORMATS = [
+  "whatsapp",
+  "discord",
+  "instagram",
+  "x",
+  "linkedin",
+  "chatgpt",
+  "claude",
+] as const;
 export type ArchiveFormat = (typeof ARCHIVE_FORMATS)[number];
 
 /** An export read into memory: forward-slash relative paths → bytes. Media files are left out. */

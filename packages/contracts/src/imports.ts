@@ -1,7 +1,15 @@
 import { z } from "zod";
 
 /** Archive importers (CONNECTORS.md "Archive importers"). */
-export const ArchiveFormatSchema = z.enum(["whatsapp", "discord", "instagram", "x", "linkedin"]);
+export const ArchiveFormatSchema = z.enum([
+  "whatsapp",
+  "discord",
+  "instagram",
+  "x",
+  "linkedin",
+  "chatgpt",
+  "claude",
+]);
 export type ArchiveFormatName = z.infer<typeof ArchiveFormatSchema>;
 
 /** POST /imports/archive/path: an export already on this machine (CLI). */

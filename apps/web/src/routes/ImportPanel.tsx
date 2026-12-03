@@ -12,6 +12,9 @@ const FORMATS: Record<ArchiveImportRow["format"], { name: string; how: string }>
   instagram: { name: "Instagram", how: "Accounts Center › Download your information, JSON format" },
   x: { name: "X", how: "Settings › Your account › Download an archive (the .zip)" },
   linkedin: { name: "LinkedIn", how: "Settings › Data privacy › Get a copy of your data" },
+  // Roadmap D4: other assistants' chats. Their replies stay labelled as theirs.
+  chatgpt: { name: "ChatGPT", how: "Settings › Data controls › Export data (the .zip they email)" },
+  claude: { name: "Claude", how: "Settings › Privacy › Export data (the .zip they email)" },
 };
 
 function ImportRow({ row }: { row: ArchiveImportRow }) {
