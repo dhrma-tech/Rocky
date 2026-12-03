@@ -159,7 +159,14 @@ export function ConnectorsPage() {
           </section>
         ) : (
           !needs.length && (
-            <EmptyState headline="No tools connected.">
+            <EmptyState
+              headline="No tools connected."
+              action={
+                <a href="#int-available" className="rk-button rk-button--secondary">
+                  Connect a tool
+                </a>
+              }
+            >
               Rocky can still use the files you add. Connect a tool below to search it too.
             </EmptyState>
           )

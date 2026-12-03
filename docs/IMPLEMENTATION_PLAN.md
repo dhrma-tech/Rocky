@@ -153,7 +153,7 @@ Done when (spec F.5): a recorded run shows every state and the four places agree
 | 19 | Profile | done (D-058) | `ProfilePage.tsx` | P2 | S |
 | 20 | Help | done (D-057) | `HelpPage.tsx`, `help/` | P2 | M |
 | 21 | Error states (system) | done (P1) | scattered | P1 | S |
-| 22 | Empty states (system) | partial | scattered | P1→P2 | S |
+| 22 | Empty states (system) | done (D-079) | scattered | P1→P2 | S |
 | 23 | Mobile | done (D-063) | — | P3 | L |
 | — | Existing features outside the spec: Notebooks, Study, Meetings, Commitments | exist | `routes/*` | restyle P2, D6/D7 P4 | M |
 

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Copy, FolderOpen } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { api, files, type ReadFileView } from "../api.ts";
@@ -127,7 +128,14 @@ export function FilesPage() {
     );
   else if (!rows.length && !q)
     body = (
-      <EmptyState headline="Rocky hasn't touched any files.">
+      <EmptyState
+        headline="Rocky hasn't touched any files."
+        action={
+          <Link to="/projects" className="rk-button rk-button--secondary">
+            Open a project
+          </Link>
+        }
+      >
         Add a folder in Projects or Settings and the files Rocky reads are listed here.
       </EmptyState>
     );
