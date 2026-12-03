@@ -18,6 +18,8 @@ import {
 import {
   activeRecordings,
   appendAudit,
+  commitmentAccuracy,
+  commitmentCorrections,
   createCommitment,
   deleteData,
   finishRecording,
@@ -32,8 +34,10 @@ import {
   MAX_CHUNK_BYTES,
   mergeEntities,
   type Runtime,
+  rejectCommitment,
   retryMeeting,
   startRecording,
+  undoRejectCommitment,
   updateCommitment,
   writeChunk,
 } from "@rocky/core";
@@ -244,6 +248,18 @@ export function registerCaptureRoutes(
   );
   api.patch("/commitments/:id", async (c) =>
     c.json(updateCommitment(rt.db, c.req.param("id"), await body(c, CommitmentPatchSchema))),
+  );
+  // Roadmap I5 (D-074): one-click "Not a commitment", its Undo, and the corrections as data.
+  api.post("/commitments/:id/reject", (c) => c.json(rejectCommitment(rt.db, c.req.param("id"))));
+  api.post("/commitment-feedback/:id/undo", (c) =>
+    c.json(undoRejectCommitment(rt.db, c.req.param("id"))),
+  );
+  api.get("/commitment-feedback/accuracy", (c) => c.json(commitmentAccuracy(rt.db)));
+  api.get("/commitment-feedback", (c) =>
+    c.body(JSON.stringify({ cases: commitmentCorrections(rt.db) }, null, 2), 200, {
+      "content-type": "application/json",
+      "content-disposition": 'attachment; filename="rocky-commitment-corrections.json"',
+    }),
   );
   api.get("/decisions", (c) =>
     c.json({

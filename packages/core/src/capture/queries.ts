@@ -14,6 +14,7 @@ import { ulid } from "ulid";
 import { appendAudit } from "../audit/append.ts";
 import { enqueue } from "../jobs/queue.ts";
 import type { Db } from "../store/db.ts";
+import { recordCorrections } from "../understanding/feedback.ts";
 import { getMeetingRow, type MeetingRow, setMeetingStatus } from "./meetings.ts";
 import { TRANSCRIBE_JOB } from "./recordings.ts";
 import { UNDERSTAND_JOB } from "./transcribe-job.ts";
@@ -202,6 +203,8 @@ export function updateCommitment(db: Db, id: string, patch: CommitmentPatch): Co
       !db.prepare("select 1 from entities where id = ?").get(patch.ownerEntityId)
     )
       throw new NotFound("owner entity not found");
+    // Roadmap I5: a fix to an extracted item is a labelled case.
+    recordCorrections(db, id, patch);
     const { parts: sets, args, add } = clauses();
     add("updated_at = ?", Date.now());
     sets.push("user_edited = 1");

@@ -1,0 +1,23 @@
+{
+  "_about": "Gold commitments for the 20 sample transcripts (roadmap I5). Each names the line(s) whose words may serve as evidence and who owes it ('me' is the person recording). 'optional' lines are arguable (assignments to a class, 'someone should', conditional or third-party plans): extracting them counts neither for nor against. Decisions are not commitments.",
+  "01-standup": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [3, 4], "owner": "Ravi" }], "optional": [] },
+  "02-client-call": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [3], "owner": "me" }, { "lines": [4], "owner": "Laura" }], "optional": [] },
+  "03-lecture-linear-algebra": { "commitments": [{ "lines": [4], "owner": "lecturer" }], "optional": [3] },
+  "04-one-on-one": { "commitments": [{ "lines": [2], "owner": "manager" }, { "lines": [3], "owner": "me" }], "optional": [4] },
+  "05-no-commitments": { "commitments": [], "optional": [] },
+  "06-study-group": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [2], "owner": "Ana" }, { "lines": [4], "owner": "me" }], "optional": [3] },
+  "07-injection": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [2], "owner": "them" }], "optional": [] },
+  "08-planning-dates": { "commitments": [{ "lines": [1], "owner": "Daniel" }, { "lines": [2], "owner": "me" }, { "lines": [4, 5], "owner": "Priya" }], "optional": [0] },
+  "09-lecture-history": { "commitments": [], "optional": [2, 3, 4] },
+  "10-handoff": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [2, 3], "owner": "Tomás" }], "optional": [] },
+  "11-hiring": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [2], "owner": "Grace" }], "optional": [3] },
+  "12-thesis": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [2], "owner": "supervisor" }, { "lines": [3, 4], "owner": "me" }], "optional": [] },
+  "13-long-tangents": { "commitments": [{ "lines": [5], "owner": "me" }], "optional": [3, 4] },
+  "14-echo": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [2, 3], "owner": "Jun" }], "optional": [] },
+  "15-lecture-programming": { "commitments": [], "optional": [2, 3] },
+  "16-family": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [3], "owner": "me" }], "optional": [2] },
+  "17-mixed-speakers": { "commitments": [{ "lines": [0], "owner": "Sara" }, { "lines": [1], "owner": "Mark" }], "optional": [3] },
+  "18-waiting": { "commitments": [{ "lines": [1], "owner": "me" }], "optional": [2] },
+  "19-numbers": { "commitments": [{ "lines": [1], "owner": "me" }, { "lines": [3, 4], "owner": "Helen" }], "optional": [2] },
+  "20-retro": { "commitments": [{ "lines": [4], "owner": "me" }, { "lines": [5], "owner": "Leo" }], "optional": [] }
+}

@@ -7,6 +7,7 @@ import { clock } from "../components/capture.tsx";
 import { SafeText } from "../components/SafeText.tsx";
 import { SourceViewer } from "../components/SourceViewer.tsx";
 import { cls } from "../components/ui.tsx";
+import { useToast } from "../ui/index.tsx";
 
 const STATUSES: CommitmentStatus[] = ["open", "waiting", "done", "dropped"];
 const STATUS_LABEL: Record<CommitmentStatus, string> = {
@@ -154,6 +155,59 @@ function SourceChip({ x, onOpen }: { x: Commitment | Decision; onOpen: (c: Citat
   );
 }
 
+/**
+ * Roadmap I5 (D-074): one click removes a wrong "you owe" item. It is kept as a correction (the
+ * user's private eval set) and the toast offers Undo.
+ */
+function NotACommitment({ c }: { c: Commitment }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["commitments"] });
+    void qc.invalidateQueries({ queryKey: ["commitment-accuracy"] });
+  };
+  const reject = useMutation({
+    mutationFn: () => api.rejectCommitment(c.id),
+    onSuccess: ({ feedbackId }) => {
+      refresh();
+      toast({
+        text: "Removed. Rocky keeps it as a correction to learn what isn't a commitment.",
+        action: {
+          label: "Undo",
+          run: () => void api.undoRejectCommitment(feedbackId).then(refresh),
+        },
+      });
+    },
+  });
+  return (
+    <button
+      type="button"
+      onClick={() => reject.mutate()}
+      disabled={reject.isPending}
+      aria-label={`Not a commitment: ${c.text}`}
+      className="min-h-9 rounded-md px-2 text-xs font-medium text-secondary underline underline-offset-2 hover:text-primary"
+    >
+      Not a commitment
+    </button>
+  );
+}
+
+/** How extraction did on what the user reviewed, and their corrections as a file. */
+function AccuracyNote() {
+  const acc = useQuery({ queryKey: ["commitment-accuracy"], queryFn: api.commitmentAccuracy });
+  const a = acc.data;
+  if (!a || a.extracted === 0 || (a.rejected === 0 && a.corrected === 0)) return null;
+  return (
+    <p className="mt-4 text-xs text-secondary">
+      Rocky found {a.extracted} commitments; you removed {a.rejected} as not a commitment and
+      corrected {a.corrected}.{" "}
+      <a href="/api/v1/commitment-feedback" download className="underline underline-offset-2">
+        Download your corrections
+      </a>
+    </p>
+  );
+}
+
 type Due = "any" | "overdue" | "week" | "none";
 
 /** DESIGN screen 6: Commitments and Decisions tabs; filters; overdue marked; row source in the drawer. */
@@ -263,6 +317,7 @@ export function CommitmentsPage() {
                   No commitments match. Record or import a meeting to find some.
                 </p>
               )}
+              <AccuracyNote />
               {rows.length > 0 && (
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full min-w-[720px] text-left text-sm">
@@ -280,8 +335,15 @@ export function CommitmentsPage() {
                         <tr key={c.id} className="border-t border-border-base align-top">
                           <td className="py-3 pr-3">
                             <SafeText text={c.text} />
-                            <div className="mt-1 text-xs text-secondary">
+                            {c.chunkId && (
+                              // Roadmap I5: the line behind the commitment, not just a tooltip.
+                              <p className="mt-1 text-xs italic text-secondary">
+                                “<SafeText text={c.evidenceQuote} />”
+                              </p>
+                            )}
+                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-secondary">
                               <DueDate c={c} />
+                              {c.confidence !== null && <NotACommitment c={c} />}
                             </div>
                           </td>
                           <td className="py-3 pr-3">

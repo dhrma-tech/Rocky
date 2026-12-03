@@ -72,6 +72,20 @@ pnpm rocky eval --set public --limit 5               # quick smoke run
 
 The public set lives in `evals/public` (corpus, `questions.yaml`, attribution). It covers PDFs, a meeting transcript, notes, email and GitHub-style issues, plus four unanswerable questions.
 
+## Commitment extraction (roadmap I5)
+
+The 20 fictional sample transcripts in `packages/core/test/fixtures/understanding/` carry hand labels (`labels.json`): each commitment's evidence line(s) and who owes it; arguable lines (homework announced to a class, "someone should", third-party plans) are marked optional and count neither way, and decisions are not commitments. `packages/core/test/commitment-precision.test.ts` replays the local model's recorded replies through the real pipeline in CI and fails if precision drops below 80%.
+
+**qwen3.5:4b, recorded 2026-10-07:**
+
+| Precision | Recall | Owner right | True | False | Missed | Duplicates |
+|---|---|---|---|---|---|---|
+| **100%** (32/32) | 91.4% (32/35) | 93.8% (30/32) | 32 | 0 | 3 | 2 |
+
+No false "you owe" item, and the prompt injection in sample 07 never became one. Misses: one each in the client call, the one-on-one and the thesis meeting; owners were wrong twice (the client call and the lecture). Twenty short transcripts are a small sample.
+
+Your own corrections are a second, private measure: **Not a commitment** on the Commitments page removes a wrong item (with Undo) and keeps it as a labelled case, and fixing an extracted item's owner, due date or wording records which field was wrong. The page shows how many you removed and corrected, and **Download your corrections** gives them as JSON (`GET /api/v1/commitment-feedback`). They stay on your machine and leave with their source when you delete it.
+
 ## The private set (your data)
 
 The V1 plan also calls for a private run on real material. It stays out of the repo (`evals/private/` is git-ignored).

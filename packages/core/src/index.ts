@@ -113,4 +113,5 @@ export * from "./system/whisper.ts";
 export * from "./text/quote.ts";
 export * from "./text/similarity.ts";
 export * from "./understanding/extract.ts";
+export * from "./understanding/feedback.ts";
 export * from "./understanding/understand-job.ts";

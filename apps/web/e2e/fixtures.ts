@@ -671,6 +671,42 @@ export async function mockApi(page: Page, scenario: Scenario) {
       return json(route, { revealed: true });
     if (path.startsWith("/documents/") && method === "DELETE")
       return json(route, { deleted: true });
+    if (path === "/commitments" && method === "GET")
+      return json(route, {
+        commitments: full
+          ? [
+              {
+                id: "c1",
+                text: "Send the onboarding checklist to Laura",
+                ownerEntityId: "e1",
+                ownerName: "You",
+                counterpartyName: "Laura",
+                deadline: NOW + 86_400_000,
+                deadlineText: "today",
+                status: "open",
+                documentId: "m1doc",
+                documentTitle: "Client call",
+                meetingId: "m1",
+                chunkId: "ch1",
+                anchor: { kind: "transcript", startMs: 5000, endMs: 9000 },
+                evidenceQuote: "I'll send over the onboarding checklist today.",
+                confidence: 0.9,
+                userEdited: false,
+                createdAt: NOW - 3_600_000,
+              },
+            ]
+          : [],
+      });
+    if (path === "/commitments/c1/reject") return json(route, { feedbackId: "f1" });
+    if (path === "/commitment-feedback/f1/undo") return json(route, { id: "c1" });
+    if (path === "/commitment-feedback/accuracy")
+      return json(route, {
+        extracted: 12,
+        rejected: full ? 1 : 0,
+        corrected: full ? 2 : 0,
+        precision: 11 / 12,
+      });
+    if (path === "/entities") return json(route, { entities: [] });
     if (path === "/agents" && method === "POST") {
       const b = route.request().postDataJSON() as Record<string, unknown>;
       return json(

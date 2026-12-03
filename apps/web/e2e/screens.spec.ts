@@ -830,6 +830,31 @@ test("devices: add the Tailscale name, make a pairing code, sign a phone out aft
   await expect.poll(() => writes.filter((w) => w.endsWith("/revoke"))).toHaveLength(1);
 });
 
+test("commitments: the quoted line shows, Not a commitment removes with Undo", async ({ page }) => {
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() !== "GET") writes.push(`${r.method()} ${new URL(r.url()).pathname}`);
+  });
+  await mockApi(page, "populated");
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/commitments");
+    await expect(page.getByText("“I'll send over the onboarding checklist today.”")).toBeVisible();
+    await expect(page.getByText(/you removed 1 as not a commitment and corrected 2/)).toBeVisible();
+    const problems: string[] = [];
+    await check(page, `commitments @${width}`, problems);
+    expect(problems).toEqual([]);
+  }
+  await page
+    .getByRole("button", { name: "Not a commitment: Send the onboarding checklist to Laura" })
+    .click();
+  await expect(page.getByText(/Removed. Rocky keeps it as a correction/)).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect
+    .poll(() => writes)
+    .toEqual(["POST /api/v1/commitments/c1/reject", "POST /api/v1/commitment-feedback/f1/undo"]);
+});
+
 test("settings › other agents: add shows the token once, revoke asks first", async ({ page }) => {
   const writes: string[] = [];
   page.on("request", (r) => {

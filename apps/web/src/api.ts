@@ -403,6 +403,19 @@ export const api = {
   },
   patchCommitment: (id: string, patch: CommitmentPatch) =>
     call<Commitment>(`/commitments/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+  /** Roadmap I5: "Not a commitment" (removed, kept as a correction) and its Undo. */
+  rejectCommitment: (id: string) =>
+    call<{ feedbackId: string }>(`/commitments/${encodeURIComponent(id)}/reject`, {
+      method: "POST",
+    }),
+  undoRejectCommitment: (feedbackId: string) =>
+    call<{ id: string }>(`/commitment-feedback/${encodeURIComponent(feedbackId)}/undo`, {
+      method: "POST",
+    }),
+  commitmentAccuracy: () =>
+    call<{ extracted: number; rejected: number; corrected: number; precision: number | null }>(
+      "/commitment-feedback/accuracy",
+    ),
   decisions: (q = "") =>
     call<{ decisions: Decision[] }>(`/decisions${q ? `?q=${encodeURIComponent(q)}` : ""}`),
   entities: (q = "") =>
