@@ -518,8 +518,9 @@ section {
   display: flex;
   gap: 10px;
   max-width: 100%;
-  overflow-x: auto;
-  /* Room for the chips' shadows inside the scroll box. */
+  /* Wraps instead of scrolling sideways, so nothing needs a keyboard-reachable scroll box. */
+  flex-wrap: wrap;
+  justify-content: center;
   padding: 8px 24px 40px;
 }
 .scope {
@@ -579,8 +580,8 @@ section {
 .install code {
   flex: 1;
   min-width: 0;
-  overflow-x: auto;
-  white-space: nowrap;
+  /* Wraps on narrow screens rather than becoming a scroll box. */
+  overflow-wrap: anywhere;
   font-size: 13px;
   color: var(--ink);
   text-align: left;
