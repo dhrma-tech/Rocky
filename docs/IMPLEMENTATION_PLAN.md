@@ -61,7 +61,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | I4 | Citation experience | partial (SourceViewer, verified.tsx) | `apps/web/src/components/{verified,SourceViewer}.tsx` | P4 | — | Show dropped-sentence count and why; open exact page/timestamp with quote highlighted | S |
 | I5 | Commitment precision | missing | `packages/core/src/understanding`, evals | P4 | — | Precision on labelled meetings; one-click correction feeds eval set; cite line behind each commitment | M |
 | I6 | Multilingual quality | missing | evals, capture | P4 | I2 | Hindi, Marathi, code-mixed tests with multilingual whisper + BGE-M3 (verify); publish results | M |
-| I7 | Release + supply-chain hygiene | partial (pinned deps) | `.github/` | P4 | A1 | Dependabot, CodeQL, pinned deps, signed release attestations, written threat model | S |
+| I7 | Release + supply-chain hygiene | done (D-070) | `.github/` | P4 | A1 | Dependabot, CodeQL, pinned deps, signed release attestations, written threat model | S |
 | X1 | Freeze new connectors | n/a (do not build) | — | — | — | No new connectors until core five pass nightly | — |
 | X2 | Retire 'Recommended: your API key' | done (D-068) | landing, onboarding, `policies.yaml` | P3 (with M4) | M4 | Local default; key as opt-in accelerator with outbound preview | S |
 | X3 | Avoid autonomy marketing | done (P1) | landing, README | P1 (with M1) | — | Say: remembers, cites, drafts, waits for approval | S |

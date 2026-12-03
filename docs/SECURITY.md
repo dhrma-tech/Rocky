@@ -1,5 +1,7 @@
 # Security, safety and privacy
 
+The threat model behind these rules is in [THREAT-MODEL.md](THREAT-MODEL.md).
+
 These rules are non-negotiable. Each guarantee has a test, listed in the last column.
 
 | Guarantee | Mechanism | Test |
@@ -33,6 +35,12 @@ Adversarial fixtures live in `packages/core/test/security/fixtures/` and every o
 - A random 256-bit install token is created on first run and stored in the keychain. The UI gets it via an HttpOnly SameSite=Strict cookie set by a one-time localhost bootstrap URL that `rocky open` prints. The CLI reads it from the keychain. `rocky mcp` over stdio needs no token (it runs as you, on your data dir); the daemon's Streamable HTTP endpoint `/api/v1/mcp` requires it like every other API route. `rocky mcp --http --show-token` prints it for an HTTP client, with a warning.
 - `Host` must be `127.0.0.1:<port>` or `localhost:<port>` (DNS-rebinding defense). `Origin` must match on state-changing requests (CSRF defense).
 - Phones (roadmap A3, [PHONE.md](PHONE.md)): the daemon still binds `127.0.0.1` only. A phone reaches it through `tailscale serve`, which ends HTTPS on this computer and forwards the original `Host` with `X-Forwarded-Proto: https` (checked in Tailscale's source, `ipn/ipnlocal/serve.go`). A name the user added (`daemon.allowedHosts`, DNS names only) is accepted only with that header and only with a paired device's cookie (`Secure`, `HttpOnly`, `SameSite=Strict`, 90 days, only its SHA-256 stored, revocable). The install token and desktop sessions don't work by such a name. Pairing takes a 6-digit code made on the computer: it works once, for 5 minutes, and five wrong guesses end it. A phone can't write secrets, delete data, pair devices, change the allowed names, use MCP or bootstrap. Plain HTTP on a LAN is not supported: it would expose the cookie. Any other local process could also send these headers to 127.0.0.1, but it would still need a paired device's cookie.
+
+## Web capture (roadmap A11, D-069)
+
+- Rocky saves a public page once, in a separate one-shot browser process with a fresh profile (no cookies, no saved sign-ins), a trimmed environment and no keychain view. It never types, clicks or submits.
+- The address is refused before any browser starts if it isn't http(s), carries a user name or password, names a private, loopback or link-local address or a `.local`/`.internal` host, resolves to one, or is on the user's blocklist. Every request the page makes is checked the same way; only GET and HEAD leave, and a navigation the page starts itself is answered with an empty 204 so it never reaches the network.
+- The readable text is stored as an external, untrusted `web` document (wrapped, flagged, strict review for proposals citing it). The page's HTML is kept only for its hash and is never served; the screenshot is served with a sandbox CSP.
 
 ## Phone notifications (roadmap A3)
 
@@ -111,3 +119,4 @@ Plugins run in the connector host process with the same OS privileges as you. Th
 | Rules: ask first wins; allow needs constraints and an end date; never sends, deletes or strict proposals; hash-bound and audited; 10 s Undo | `rules.test.ts`, `apps/daemon/test/rules.test.ts` |
 | One-time codes and sign-in links removed from mail and chat | `untrusted-provenance.test.ts` |
 | Hidden instructions in PDFs and web pages are flagged | `injection.test.ts`, `untrusted-provenance.test.ts` |
+| Web capture: no private or blocked address, no POST, page HTML never served, blobs deleted with the page | `core/test/security/web-capture.test.ts`, `core/test/spikes/web-capture.test.ts` (real browser), `apps/daemon/test/web.test.ts` |

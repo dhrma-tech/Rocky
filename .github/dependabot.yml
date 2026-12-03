@@ -1,0 +1,23 @@
+# Roadmap I7: weekly update PRs for npm (pnpm lockfile) and GitHub Actions. Versions stay pinned
+# exactly; Dependabot proposes the bump, CI and the security suite decide. Grouped so one PR
+# per week covers the minor and patch updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
