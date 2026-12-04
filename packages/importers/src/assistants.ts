@@ -11,7 +11,10 @@ import type { ArchiveFiles, ArchiveFormat, ChatMessage, ParsedArchive } from "./
 const decode = (b: Uint8Array | undefined): unknown => {
   if (!b) return undefined;
   try {
-    return JSON.parse(new TextDecoder().decode(b).replace(/^﻿/, ""));
+    // Strip a byte-order mark (code point FEFF); built from its number so no invisible
+    // character sits in the source (source-hygiene test).
+    const text = new TextDecoder().decode(b);
+    return JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
   } catch {
     return undefined;
   }
