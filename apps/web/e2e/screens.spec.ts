@@ -190,22 +190,25 @@ SCREENS.push(
 const SCENARIOS: Scenario[] = ["populated", "empty", "loading", "error"];
 
 async function check(page: Page, label: string, problems: string[]) {
-  // A toast still fading in reads as low contrast: let finite animations end first.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY)
-        .map((a) => a.finished.catch(() => {})),
-    ),
-  );
+  // A toast still fading in reads as low contrast: let finite animations end first. One that
+  // starts a frame later (a slower CI runner) is caught by the next round.
+  for (let round = 0; round < 3; round++)
+    await page.evaluate(async () => {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY)
+          .map((a) => a.finished.catch(() => {})),
+      );
+    });
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
   for (const v of axe.violations.filter((x) => x.impact === "serious" || x.impact === "critical"))
     problems.push(
       `${label}: ${v.id} — ${v.help} (${v.nodes
-        .map((n) => n.target.join(" "))
+        .map((n) => `${n.target.join(" ")} ${n.html.slice(0, 120)}`)
         .slice(0, 2)
         .join(", ")})`,
     );
