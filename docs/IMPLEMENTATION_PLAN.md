@@ -73,7 +73,7 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 | D2 | Receipts / audit verify + export | done (D-072) | `packages/core/src/audit`, CLI | P4 | — | Verify command, JSON/PDF export, optional head anchoring to a public git commit; evidence pack per action (sources, payload, approver, time, result) | M |
 | D3 | Fail-closed answers as brand | done (D-077; landing copy goes with the landing rebuild) | landing, I2, I4 | P4 | I2, I4 | 'Not found' and dropped sentences visible; published faithfulness numbers; 'verified mode' callable by other tools | S |
 | D4 | Memory you own and can move | done (D-076; formats checked against community docs, not a real export) | `packages/importers` | P4 | A5 | ChatGPT and Claude archive importers (formats validated first) with A5 provenance; clean export | M |
-| D5 | Sovereign, offline, multilingual | partial | — | P4 (via A8, I6) | A8, I6 | Works on 8–16 GB, offline, Indian languages, published numbers | — |
+| D5 | Sovereign, offline, multilingual | partial: offline on 16 GB measured (A8, D-071), Hindi/Marathi/code-mixed text published; 8 GB tier and speech not measured | — | P4 (via A8, I6) | A8, I6 | Works on 8–16 GB, offline, Indian languages, published numbers | — |
 | D6 | Cited commitments ledger | done (D-075) | `apps/web/src/routes/CommitmentsPage.tsx` | P4 | A7, I5 | Who owes whom what by when across sources, quoted evidence, nudges before due | M |
 | D7 | Study as a wedge | done (D-078; Anki export checked 2026-10-06) | `packages/core/src/notebooks` | P4 | A1 | Notebooks, cited guides, quizzes, spaced repetition, Anki export (verify format) | S |
 
@@ -89,25 +89,25 @@ Status: **exists** (meets the acceptance text), **partial** (some of it is there
 
 | ID | Item | Status | Paths | Phase | Acceptance (from the spec) | Size |
 | --- | --- | --- | --- | --- | --- | --- |
-| U-T1 | Three-tier tokens (primitive/semantic/component), light + dark, from one `tokens.json` | partial (DESIGN.md tokens, different names/values) | `apps/web/src/styles/tokens.css` → `packages/tokens` or `apps/web/src/tokens/` | P1 | Spec names and hex values exactly; `data-theme` with system default and manual override; landing and Storybook render from the same file and pass the listed contrast values | M |
-| U-T2 | Status colours + identity swatches | missing | tokens | P1 | 4 statuses × text/tint/dark + icon; 6 swatches; identity never carries state | S |
-| U-T3 | Type scale | partial | tokens + Tailwind theme | P1 | 10 styles, weights 400/500/600 only, 12px floor, tabular figures, chat measure 72ch, serif never in controls/tables/chat | S |
-| U-T4 | Spacing, radius, shadow, borders | partial | tokens | P1 | Spec scales; soft material only on decorative objects; dark uses top border instead of shadow | S |
-| U-T5 | Motion tokens + reduced motion | partial | tokens, CSS | P1 | 120/200/320/500ms; standard/exit easings; transform/opacity only; reduced-motion substitutes lose no information | S |
+| U-T1 | Three-tier tokens (primitive/semantic/component), light + dark, from one `tokens.json` | done (P1: `@rocky/tokens` from one tokens.json, light + dark, contrast tests) | `apps/web/src/styles/tokens.css` → `packages/tokens` or `apps/web/src/tokens/` | P1 | Spec names and hex values exactly; `data-theme` with system default and manual override; landing and Storybook render from the same file and pass the listed contrast values | M |
+| U-T2 | Status colours + identity swatches | done (P1: four statuses × text/tint, six identity swatches) | tokens | P1 | 4 statuses × text/tint/dark + icon; 6 swatches; identity never carries state | S |
+| U-T3 | Type scale | done (P1 tokens) | tokens + Tailwind theme | P1 | 10 styles, weights 400/500/600 only, 12px floor, tabular figures, chat measure 72ch, serif never in controls/tables/chat | S |
+| U-T4 | Spacing, radius, shadow, borders | done (P1 tokens; spec elevations, soft material decorative only) | tokens | P1 | Spec scales; soft material only on decorative objects; dark uses top border instead of shadow | S |
+| U-T5 | Motion tokens + reduced motion | done (P1 tokens; reduced-motion handled) | tokens, CSS | P1 | 120/200/320/500ms; standard/exit easings; transform/opacity only; reduced-motion substitutes lose no information | S |
 | U-T6 | Fonts self-hosted, Latin subset, swap | exists (subset to verify) | `apps/web/src/main.tsx` | P1 | No third-party font requests | S |
-| U-L | Layout grid + breakpoints | missing | tokens, shell | P1 | xs<600, sm 600–899, md 900–1199, lg 1200–1599, xl ≥1600; 12 cols; containers 720/960/760+320/1120 | S |
+| U-L | Layout grid + breakpoints | done (P1: breakpoints 600/900/1200 in the shell; phone layout D-063) | tokens, shell | P1 | xs<600, sm 600–899, md 900–1199, lg 1200–1599, xl ≥1600; 12 cols; containers 720/960/760+320/1120 | S |
 
 ## UI: components (one component per concept)
 
 | ID | Group | Status | Phase | Acceptance | Size |
 | --- | --- | --- | --- | --- | --- |
-| U-C1 | Controls: Button (4 variants, 44/36), Input, Textarea, Select/listbox, Radio, Checkbox, Switch, Segmented, Tabs | partial (`components/ui.tsx`) | P1 | Spec table "Controls and inputs"; stories for default, hover, focus, disabled, loading, empty, error; keyboard pass | M |
+| U-C1 | Controls: Button (4 variants, 44/36), Input, Textarea, Select/listbox, Radio, Checkbox, Switch, Segmented, Tabs | done (P1 + P2 base components with stories) | P1 | Spec table "Controls and inputs"; stories for default, hover, focus, disabled, loading, empty, error; keyboard pass | M |
 | U-C2 | Command palette (cmdk) | done (D-056) | P2 | Ctrl/Cmd+K; groups Actions/Projects/Tasks/Settings; recent first; shortcuts shown; every command also in UI | S |
-| U-C3 | Navigation/containers: Sidebar + rail, Top bar/breadcrumb, Card, Modal, Drawer/Sheet, Toast (Sonner), Alert/Banner, Tooltip | partial (sidebar, Card) | P1 | Spec table "Navigation and containers" | M |
-| U-C4 | Data display: Table (TanStack), List, Avatar, Status chip, Progress, Skeleton | partial (Badge) | P1 | Spec table "Data display"; virtualised where long | M |
-| U-C5 | Conversation/agent (custom, `agent-ui/`): Pebble, Status chip system, Receipt, Run card, Timeline, Activity/ledger row, Tool-call block, Worker chip, Approval card, Take-over bar, Memory notice + diff, File chip/row, Task card, Chat message, Composer | partial (approval card, composer exist in other shape) | P1 (pebble, chip, receipt, approval, ledger row, timeline, task card, tool-call), P2 (message, composer, run card, memory notice/diff, file row, worker chip), P3 (take-over bar) | Spec "Conversation and agent components" + "What to build yourself"; stories for every state in the eleven-state table; reused on landing | L |
-| U-C6 | Error pattern (8 cases) + error boundary | partial | P1 | Icon, plain title, one sentence, what Rocky did, one fix, Details; never lead with a code | S |
-| U-C7 | Empty pattern (10 screens) | partial | P1→P2 | Serif headline ≤6 words, one sentence, one action | S |
+| U-C3 | Navigation/containers: Sidebar + rail, Top bar/breadcrumb, Card, Modal, Drawer/Sheet, Toast (Sonner), Alert/Banner, Tooltip | done (P1/P2: sidebar + rail, Card, Modal, Drawer, Toast, Banner, Tooltip) | P1 | Spec table "Navigation and containers" | M |
+| U-C4 | Data display: Table (TanStack), List, Avatar, Status chip, Progress, Skeleton | done (P2: Table, Avatar, Progress, Skeleton; status chip P1) | P1 | Spec table "Data display"; virtualised where long | M |
+| U-C5 | Conversation/agent (custom, `agent-ui/`): Pebble, Status chip system, Receipt, Run card, Timeline, Activity/ledger row, Tool-call block, Worker chip, Approval card, Take-over bar, Memory notice + diff, File chip/row, Task card, Chat message, Composer | done (P1 set + P2 message/composer/run card/memory notice; take-over bar D-069) | P1 (pebble, chip, receipt, approval, ledger row, timeline, task card, tool-call), P2 (message, composer, run card, memory notice/diff, file row, worker chip), P3 (take-over bar) | Spec "Conversation and agent components" + "What to build yourself"; stories for every state in the eleven-state table; reused on landing | L |
+| U-C6 | Error pattern (8 cases) + error boundary | done (P1 error pattern, screen 21) | P1 | Icon, plain title, one sentence, what Rocky did, one fix, Details; never lead with a code | S |
+| U-C7 | Empty pattern (10 screens) | done (D-079) | P1→P2 | Serif headline ≤6 words, one sentence, one action | S |
 
 ## UI: the eleven states
 
@@ -164,30 +164,30 @@ Per-screen "Done when" (spec F.3): loading, empty, error and populated states at
 | Need | Spec pick | Status | Phase | Note |
 | --- | --- | --- | --- | --- |
 | Framework | React + TS + Vite | exists | — | Detected; no migration |
-| Primitives | Radix (shadcn approach) | missing | P1 | Verify version + licence (MIT) before adding |
+| Primitives | Radix (shadcn approach) | not used: own components on native elements (D-019, none needed so far) | P1 | Verify version + licence (MIT) before adding |
 | Icons | Lucide | exists | — | |
 | Router/data | (not in spec) TanStack Router + Query | exists | — | Kept |
 | Styling | (not in spec) Tailwind 4 | exists | — | Kept; theme maps to spec CSS vars (D-008) |
-| Animation | CSS first; Motion only for presence | missing | P2 if needed | |
-| Charts | uPlot; hand SVG health strip / meter | missing | P2 | |
-| Editor | CodeMirror 6 (Markdown) | missing | P2 | Lazy |
-| Markdown | react-markdown + remark-gfm + rehype-sanitize | missing | P2 | |
-| Code blocks | Shiki (lazy) | missing | P2 | |
-| Palette | cmdk | missing | P2 | |
-| DnD | dnd-kit | missing | when needed | |
-| Forms | React Hook Form + zod | missing | P2 | zod already used |
-| Toasts | Sonner | missing | P1 | |
-| Virtual lists/tables | TanStack Virtual + Table | missing | P1 | |
-| State | Reducer over event union; Zustand for UI | missing | P1 | |
-| Live updates | SSE + seq replay | partial | P1 | |
-| Diffs | jsdiff | missing | P2 | |
-| Tokens | CSS vars from one tokens.json | partial | P1 | |
-| Component docs | Ladle (owner chose over Storybook) | missing | P1 | D-019 |
-| E2E/screens/a11y | Playwright + axe-core; eslint-plugin-jsx-a11y | missing | P1 | Repo uses Biome, not ESLint: use Biome a11y rules (D-009) |
-| PWA | vite-plugin-pwa | missing | P3 | |
-| Phone push | ntfy | missing | P3 | Off by default |
-| Browser view | Playwright screencast | missing | P3 | Snapshot only until controlled browsing exists |
-| Docs site | Starlight/VitePress | missing | P4 | In-app help ships first |
+| Animation | CSS first; Motion only for presence | CSS only (no Motion needed) | P2 if needed | |
+| Charts | uPlot; hand SVG health strip / meter | hand SVG only (health strip); uPlot not needed yet | P2 | |
+| Editor | CodeMirror 6 (Markdown) | not used: plain textarea for Markdown (memory, routines) | P2 | Lazy |
+| Markdown | react-markdown + remark-gfm + rehype-sanitize | not used: answers render as plain sentences (SafeText), no raw Markdown rendering | P2 | |
+| Code blocks | Shiki (lazy) | not used | P2 | |
+| Palette | cmdk | built in-house (D-056) | P2 | |
+| DnD | dnd-kit | not needed | when needed | |
+| Forms | React Hook Form + zod | not used: controlled inputs + zod at the API | P2 | zod already used |
+| Toasts | Sonner | built in-house (ui Toast, P1) | P1 | |
+| Virtual lists/tables | TanStack Virtual + Table | not used: ledger capped at 2,000 rows (D-036); own Table | P1 | |
+| State | Reducer over event union; Zustand for UI | done: run reducer over the event union (P1); React state instead of Zustand | P1 | |
+| Live updates | SSE + seq replay | done (EV, P1) | P1 | |
+| Diffs | jsdiff | not used: memory diffs drawn in-house (A5) | P2 | |
+| Tokens | CSS vars from one tokens.json | done (U-T1) | P1 | |
+| Component docs | Ladle (owner chose over Storybook) | CSF story catalog instead of Ladle (D-033) | P1 | D-019 |
+| E2E/screens/a11y | Playwright + axe-core; eslint-plugin-jsx-a11y | done (P1: Playwright + axe; Biome a11y rules) | P1 | Repo uses Biome, not ESLint: use Biome a11y rules (D-009) |
+| PWA | vite-plugin-pwa | done by hand (manifest + sw.js, D-064), no plugin | P3 | |
+| Phone push | ntfy | done (D-065) | P3 | Off by default |
+| Browser view | Playwright screencast | snapshot viewer (D-069); no screencast, nothing to stream | P3 | Snapshot only until controlled browsing exists |
+| Docs site | Starlight/VitePress | not built: in-app Help + docs/ on GitHub | P4 | In-app help ships first |
 
 ## P1 checklist (ticked only after verification)
 

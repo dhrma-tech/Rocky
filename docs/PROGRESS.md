@@ -24,7 +24,7 @@ Manual checks for the owner: run `pnpm dev` with the daemon; approve a draft and
 
 ## Current phase
 
-P4 in progress on `main` (see "P4 status" below).
+P4 done on `main` except items that need the owner (see "P4 status" below).
 
 ## Known limits
 
@@ -45,3 +45,10 @@ Shipped on `main`: Notifications (UI spec 16), the phone layout (UI spec 23, D-0
 Verified 2026-10-25: typecheck, lint (477 files); unit 85 files, 614 passed; `test:security` 21 files, 174 passed; spikes 14 passed, 1 skipped; `test:e2e` all passed (one full run lost 23 tests when Windows ran out of resources (0xC0000142) and the Vite server died; those 23 passed on rerun). Run the vitest projects one at a time here: together they die with "Zone Allocation failed" (out of commit memory), not a test failure. Fixed on the way: notification preferences' optimistic save now cancels an in-flight settings fetch; the axe check waits for finite animations (a toast fading in read as low contrast).
 M4 + X2 shipped in `7704bdc`, written up 2026-11-24 (D-068). A11 + the browser snapshot viewer shipped 2026-12-03 (D-069). **P3 is done.**
 Unverified: a real phone over a real tailnet, a live ntfy delivery, a live Telegram bot.
+
+## P4 status (2026-12-03)
+
+Shipped on `main`: I7 supply-chain hygiene and threat model (D-070), I2 reproducible eval with adversarial and multilingual sets and a weekly CI run (D-071), I4 visible verification (D-071), D2 receipts: audit export, offline verify, evidence packs, head anchoring (D-072), D1 MCP trust gateway (D-073), I5 commitment precision and corrections (D-074), D6 commitments from mail and chats and who-owes-whom (D-075), D4 ChatGPT and Claude imports (D-076), D3 `ask_verified` (D-077), D7/M6 study path and the landing on spec tokens (D-078), screen 22 empty states (D-079). P3 closed with A11 (D-069).
+Measured here (qwen3.5:4b, CPU only): adversarial set 14 questions, injection 11/11, "Not found" recall 5/6; multilingual 14/14; commitments precision 100%, recall 91.4% on 20 labelled transcripts.
+Left, all needing the owner: A2 live connector passes (test-account secrets), A3 checks on a real phone, ntfy and Telegram, A1 Docker (D-052) and macOS/Linux builds, I6 speech (consented Hindi/Marathi recordings), a real ChatGPT and Claude export to confirm D4's parsers, publishing the audit anchor repo and listing Rocky in MCP directories.
+
