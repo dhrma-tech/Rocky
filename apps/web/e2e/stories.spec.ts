@@ -70,7 +70,10 @@ test("every story passes axe, keeps 44px targets, and makes no third-party reque
       for (const el of small) problems.push(`${s.id} (${theme}): target under 44px: ${el}`);
 
       await page.screenshot({ path: path.join(SHOTS, `${s.id}--${theme}.png`), fullPage: true });
-      const target = page.locator("button, a, input, [tabindex='0']").first();
+      // The first visible target: a link inside a closed <details> can't be hovered.
+      const target = page
+        .locator("button:visible, a:visible, input:visible, [tabindex='0']:visible")
+        .first();
       for (const state of s.parameters.states ?? []) {
         if (state === "hover") await target.hover();
         else {
