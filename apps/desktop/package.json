@@ -12,7 +12,7 @@
     "dist": "node scripts/dist.ts"
   },
   "devDependencies": {
-    "electron": "44.7.0",
+    "electron": "45.5.0",
     "electron-builder": "26.15.3"
   },
   "dependencies": {
