@@ -10,9 +10,9 @@
     "@rocky/daemon": "workspace:*",
     "@rocky/importers": "workspace:*",
     "@rocky/mcp": "workspace:*",
-    "commander": "15.0.0"
+    "commander": "15.1.0"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.3.1"
+    "@modelcontextprotocol/client": "2.4.0"
   }
 }

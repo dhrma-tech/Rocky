@@ -10,7 +10,7 @@
   "dependencies": {
     "@rocky/connector-sdk": "workspace:*",
     "@rocky/contracts": "workspace:*",
-    "node-html-parser": "9.0.4",
-    "zod": "4.6.5"
+    "node-html-parser": "9.0.7",
+    "zod": "4.6.7"
   }
 }

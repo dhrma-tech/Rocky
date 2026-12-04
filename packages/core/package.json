@@ -8,32 +8,32 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.71",
-    "@ai-sdk/google": "4.0.87",
-    "@ai-sdk/openai-compatible": "3.0.62",
+    "@ai-sdk/anthropic": "4.0.112",
+    "@ai-sdk/google": "4.0.129",
+    "@ai-sdk/openai-compatible": "3.0.97",
     "@mozilla/readability": "0.6.0",
-    "@napi-rs/keyring": "2.1.0",
+    "@napi-rs/keyring": "2.1.2",
     "@rocky/connector-sdk": "workspace:*",
     "@rocky/contracts": "workspace:*",
-    "ai": "7.0.127",
-    "better-sqlite3": "13.0.3",
+    "ai": "7.0.186",
+    "better-sqlite3": "13.2.0",
     "chokidar": "5.0.0",
-    "chrono-node": "2.10.2",
+    "chrono-node": "2.10.3",
     "croner": "10.0.1",
     "mammoth": "1.13.0",
-    "mathjs": "15.2.0",
-    "node-html-parser": "9.0.4",
-    "pdfjs-dist": "6.4.299",
-    "playwright-core": "1.64.0",
+    "mathjs": "15.3.0",
+    "node-html-parser": "9.0.7",
+    "pdfjs-dist": "6.5.438",
+    "playwright-core": "1.65.1",
     "sqlite-vec": "0.1.9",
     "ulid": "3.0.2",
     "yaml": "2.9.1",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0"
   },
   "optionalDependencies": {
-    "better-sqlite3-multiple-ciphers": "13.0.3"
+    "better-sqlite3-multiple-ciphers": "13.2.0"
   }
 }
