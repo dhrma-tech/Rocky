@@ -17,6 +17,6 @@
     "@rocky/tokens": "workspace:*"
   },
   "devDependencies": {
-    "vite": "8.3.2"
+    "vite": "8.4.1"
   }
 }
