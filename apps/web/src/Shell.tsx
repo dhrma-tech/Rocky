@@ -16,13 +16,21 @@ import {
   ListChecks,
   type LucideIcon,
   MessageSquare,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plug,
   Search,
   Settings,
 } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  type FocusEvent,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { LiveProvider, useLive, useOverallState } from "./agent-ui/live.tsx";
 import { Pebble } from "./agent-ui/Pebble.tsx";
 import { activeRuns } from "./agent-ui/runs.ts";
@@ -43,9 +51,13 @@ import "./shell.css";
  * (bell), Help, Settings, your profile, search (Ctrl+K). Rocky's pebble and state chip sit at the
  * top so the agent's state shows on every screen.
  *
+ * From 600px up the sidebar floats over the page and stays hidden until wanted (D-080): resting
+ * the pointer on the left edge opens it and leaving closes it; Ctrl+B, a click or tap on the edge,
+ * or Tab onto the edge handle opens it and holds it until Esc, a click outside or a navigation.
+ * A pill slides between destinations as the page changes.
+ *
  * Phones (UI spec 23, under 600px): a top bar with the pebble and state, and a bottom tab bar
- * (Today, Approvals, Tasks, Chat, More); everything else lives in the More sheet. Tablets
- * (600–899px) get the icon rail, which follows the window until the user toggles it (Ctrl+B).
+ * (Today, Approvals, Tasks, Chat, More); everything else lives in the More sheet.
  */
 
 interface NavItem {
@@ -189,10 +201,8 @@ function ShellFrame({
   userName: string | null;
 }) {
   const phone = useMedia("(max-width: 599px)");
-  const narrow = useMedia("(max-width: 899px)");
-  // The rail follows the window until the user picks; then their choice holds.
-  const [railChoice, setRailChoice] = useState<boolean | null>(null);
-  const rail = railChoice ?? narrow;
+  const side = useFloatingSidebar();
+  const path = useRouterState({ select: (s) => s.location.pathname });
   const pending = useQuery({
     queryKey: ["actions", "draft"],
     queryFn: () => api.actions("draft"),
@@ -204,18 +214,6 @@ function ShellFrame({
   // UI spec "Background" state: a calm count in the sidebar, no animation.
   const runningCount = activeRuns(live.runs).length;
   useSystemNotifications(engineDown ? undefined : prefs);
-
-  const toggleRail = useCallback(() => setRailChoice((r) => !(r ?? narrow)), [narrow]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
-        e.preventDefault();
-        toggleRail();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggleRail]);
 
   const badges = (to: NavItem["to"], compact: boolean) => (
     <>
@@ -234,33 +232,22 @@ function ShellFrame({
     </>
   );
 
-  const item = ({ to, label, icon: Icon }: NavItem) => {
-    const link = (
-      <Link
-        to={to}
-        className="rk-nav"
-        activeProps={{ className: "active" }}
-        activeOptions={{ exact: to === "/" }}
-        aria-label={rail ? label : undefined}
-      >
-        <Icon size={20} strokeWidth={1.5} aria-hidden />
-        {!rail && label}
-        {badges(to, rail)}
-      </Link>
-    );
-    return rail ? (
-      <span key={to} className="rk-tip rk-tip--right">
-        {link}
-        <span className="rk-tip__text" aria-hidden="true">
-          {label}
-        </span>
-      </span>
-    ) : (
-      <span key={to} style={{ display: "contents" }}>
-        {link}
-      </span>
-    );
-  };
+  // --i staggers the links' entrance when the sidebar opens.
+  let order = 0;
+  const item = ({ to, label, icon: Icon }: NavItem) => (
+    <Link
+      key={to}
+      to={to}
+      className="rk-nav"
+      activeProps={{ className: "active" }}
+      activeOptions={{ exact: to === "/" }}
+      style={{ "--i": order++ } as CSSProperties}
+    >
+      <Icon size={20} strokeWidth={1.5} aria-hidden />
+      {label}
+      {badges(to, false)}
+    </Link>
+  );
 
   const status = (
     <div className="rk-side__status">
@@ -325,7 +312,10 @@ function ShellFrame({
     <main id="main" className="rk-main">
       {banners}
       <div className="rk-main__content" inert={engineDown || undefined}>
-        <Outlet />
+        {/* Keyed by the top-level section, so switching destinations plays the page entrance. */}
+        <div key={section(path)} className="rk-route">
+          <Outlet />
+        </div>
       </div>
     </main>
   );
@@ -333,7 +323,7 @@ function ShellFrame({
   const overlays = (
     <>
       <RecordingPill />
-      <CommandPalette toggleSidebar={toggleRail} />
+      <CommandPalette toggleSidebar={side.toggle} />
       <GlobalHelpKeys />
       <TaskCreator />
     </>
@@ -363,39 +353,44 @@ function ShellFrame({
       <a href="#main" className="rk-skip">
         Skip to content
       </a>
-      <nav aria-label="Main" className="rk-side" data-rail={rail}>
+      <button
+        type="button"
+        ref={side.handleRef}
+        className="rk-edge"
+        aria-label="Open sidebar (Ctrl+B)"
+        aria-expanded={side.open}
+        aria-controls="rk-side"
+        {...side.handleProps}
+      >
+        {pendingCount > 0 && <span className="rk-edge__dot" />}
+      </button>
+      <nav
+        id="rk-side"
+        aria-label="Main"
+        className="rk-side"
+        data-open={side.open}
+        ref={side.navRef}
+        {...side.navProps}
+      >
+        <span className="rk-side__pill" ref={side.pillRef} aria-hidden="true" />
         <div className="rk-side__top">
-          <Pebble
-            state={state}
-            size={rail ? 32 : 40}
-            swatch={swatch}
-            label={rail ? name : undefined}
-          />
-          {!rail && status}
+          <Pebble state={state} size={40} swatch={swatch} />
+          {status}
         </div>
         {PRIMARY.map(item)}
-        {!rail && <p className="rk-side__group">Library</p>}
+        <p className="rk-side__group">Library</p>
         {LIBRARY.map(item)}
         <div className="rk-side__foot">
-          {rail ? (
-            <span className="rk-tip rk-tip--right">
-              <NotificationBell rail />
-              <span className="rk-tip__text" aria-hidden="true">
-                Notifications
-              </span>
-            </span>
-          ) : (
-            <NotificationBell rail={false} />
-          )}
+          <NotificationBell rail={false} />
           {FOOTER.map(item)}
           <Link
             to="/profile"
             className="rk-nav"
             activeProps={{ className: "active" }}
-            aria-label={rail ? `Profile: ${userName ?? "you"}` : undefined}
+            style={{ "--i": order++ } as CSSProperties}
           >
             <Avatar name={userName ?? "You"} size={24} />
-            {!rail && (userName ?? "Profile")}
+            {userName ?? "Profile"}
           </Link>
           <IconButton
             label={`Search and commands (${paletteShortcut})`}
@@ -404,23 +399,218 @@ function ShellFrame({
           >
             <Search size={20} strokeWidth={1.5} aria-hidden />
           </IconButton>
-          <IconButton
-            label={rail ? "Open sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
-            tipSide="right"
-            onClick={toggleRail}
-          >
-            {rail ? (
-              <PanelLeftOpen size={20} strokeWidth={1.5} aria-hidden />
-            ) : (
-              <PanelLeftClose size={20} strokeWidth={1.5} aria-hidden />
-            )}
-          </IconButton>
         </div>
       </nav>
       {overlays}
       {main}
     </div>
   );
+}
+
+/** The first path segment: "/projects/p1" and "/projects" share one page entrance. */
+function section(path: string): string {
+  return path.split("/")[1] ?? "";
+}
+
+const OPEN_DELAY = 80; // a pointer passing over the edge on its way elsewhere doesn't open it
+const CLOSE_DELAY = 280; // a brief slip off the panel doesn't close it
+
+/**
+ * The floating sidebar's state. Hovering the edge "peeks" it (it closes when the pointer
+ * leaves); Ctrl+B, a click or tap on the edge, or keyboard focus "holds" it (it closes on Esc,
+ * a press outside or a navigation). The pill follows the active link.
+ */
+function useFloatingSidebar() {
+  const [open, setOpen] = useState(false);
+  const held = useRef(false);
+  const hovering = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const navRef = useRef<HTMLElement>(null);
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+
+  const show = useCallback((hold: boolean) => {
+    clearTimeout(timer.current);
+    held.current = held.current || hold;
+    setOpen(true);
+  }, []);
+  const hide = useCallback(() => {
+    clearTimeout(timer.current);
+    held.current = false;
+    setOpen(false);
+  }, []);
+  // A popover opened from the sidebar (the bell) keeps it open while it is up.
+  const busy = useCallback(
+    () => navRef.current?.querySelector('[aria-expanded="true"]') != null,
+    [],
+  );
+  const maybeHide = useCallback(() => {
+    if (held.current || hovering.current || busy()) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(hide, CLOSE_DELAY);
+  }, [hide, busy]);
+  // Opened from the keyboard or a click: focus the first link once the open state is painted.
+  const [focusWanted, setFocusWanted] = useState(0);
+  const focusFirst = useCallback(() => setFocusWanted((n) => n + 1), []);
+  useEffect(() => {
+    if (!focusWanted || !open) return;
+    // The visibility flip can trail the commit by a frame (reduced motion shortens, not removes,
+    // transitions), so retry for a few frames until the link takes focus.
+    let id = 0;
+    let tries = 0;
+    const attempt = () => {
+      const el = navRef.current?.querySelector<HTMLElement>(".rk-nav");
+      el?.focus({ preventScroll: true });
+      if (el && document.activeElement !== el && ++tries < 10) id = requestAnimationFrame(attempt);
+    };
+    id = requestAnimationFrame(attempt);
+    return () => cancelAnimationFrame(id);
+  }, [focusWanted, open]);
+  const toggle = useCallback(() => {
+    if (open) hide();
+    else {
+      show(true);
+      focusFirst();
+    }
+  }, [open, hide, show, focusFirst]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggle();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggle]);
+
+  // While open: Esc closes (focus returns to the edge handle); a press outside closes.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || busy()) return;
+      const inside = navRef.current?.contains(document.activeElement) ?? false;
+      hide();
+      if (inside) handleRef.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (navRef.current?.contains(t) || handleRef.current?.contains(t) || busy()) return;
+      hide();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open, hide, busy]);
+
+  // When the bell's popover closes and the pointer has gone, close too ("toggle" doesn't bubble).
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const onToggle = (e: Event) => {
+      if ((e as ToggleEvent).newState === "closed") maybeHide();
+    };
+    nav.addEventListener("toggle", onToggle, true);
+    return () => nav.removeEventListener("toggle", onToggle, true);
+  }, [maybeHide]);
+
+  // A held sidebar closes after a navigation; a peeked one stays while the pointer is on it,
+  // so the pill can be seen sliding to the new page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on navigation only
+  useEffect(() => {
+    if (held.current) hide();
+  }, [path]);
+
+  // The pill slides to the active link; the first placement jumps without animating.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure on navigation
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+    const place = () => {
+      const a = nav.querySelector<HTMLElement>(".rk-nav.active");
+      if (!a) {
+        pill.dataset.shown = "false";
+        return;
+      }
+      const jump = pill.dataset.shown !== "true";
+      if (jump) pill.style.transition = "none";
+      pill.dataset.shown = "true";
+      // Links in the footer sit in their own positioned box, so measure against the nav itself.
+      // Rects include the open/close transform; k undoes its scale.
+      const n = nav.getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      const k = n.width / nav.offsetWidth || 1;
+      const x = (r.left - n.left) / k - nav.clientLeft;
+      const y = (r.top - n.top) / k - nav.clientTop + nav.scrollTop;
+      pill.style.width = `${r.width / k}px`;
+      pill.style.height = `${r.height / k}px`;
+      pill.style.transform = `translate(${x}px, ${y}px)`;
+      if (jump) {
+        void pill.offsetHeight; // commit the jump before transitions return
+        pill.style.transition = "";
+      }
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [path]);
+
+  const mouse = (e: ReactPointerEvent) => e.pointerType !== "touch";
+  return {
+    open,
+    toggle,
+    navRef,
+    handleRef,
+    pillRef,
+    handleProps: {
+      onPointerEnter: (e: ReactPointerEvent) => {
+        if (!mouse(e)) return;
+        hovering.current = true;
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => show(false), OPEN_DELAY);
+      },
+      onPointerLeave: (e: ReactPointerEvent) => {
+        if (!mouse(e)) return;
+        hovering.current = false;
+        if (!open) clearTimeout(timer.current);
+      },
+      onClick: () => {
+        show(true);
+        focusFirst();
+      },
+    },
+    navProps: {
+      onPointerEnter: (e: ReactPointerEvent) => {
+        if (!mouse(e)) return;
+        hovering.current = true;
+        clearTimeout(timer.current);
+      },
+      onPointerLeave: (e: ReactPointerEvent) => {
+        if (!mouse(e)) return;
+        hovering.current = false;
+        // Keyboard focus inside keeps it open; focus left by a mouse click doesn't.
+        if (navRef.current?.matches(":has(:focus-visible)")) return;
+        maybeHide();
+      },
+      onFocus: (e: FocusEvent) => {
+        if ((e.target as HTMLElement).matches(":focus-visible")) show(true);
+      },
+      onBlur: (e: FocusEvent) => {
+        const next = e.relatedTarget as Node | null;
+        if (!next || navRef.current?.contains(next) || handleRef.current?.contains(next)) return;
+        if (held.current) hide();
+      },
+    },
+  };
 }
 
 /** Bottom tab bar and the More sheet (UI spec 23). */

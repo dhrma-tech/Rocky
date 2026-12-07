@@ -132,7 +132,7 @@ function Palette({ onClose, toggleSidebar }: { onClose: () => void; toggleSideba
       {
         id: "a:sidebar",
         group: "Actions",
-        title: "Collapse or open the sidebar",
+        title: "Show or hide the sidebar",
         shortcut: `${MOD}B`,
         run: toggleSidebar,
       },

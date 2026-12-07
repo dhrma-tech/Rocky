@@ -18,7 +18,7 @@ const SCREENS: { name: string; url: string; ready: (s: Scenario) => string }[] =
     name: "today",
     url: "/",
     ready: (s) =>
-      s === "populated" ? "text=Needs you" : s === "empty" ? "text=Nothing needs you." : "h1",
+      s === "populated" ? "main >> text=Needs you" : s === "empty" ? "text=Nothing needs you." : "h1",
   },
   {
     name: "approvals",
@@ -653,6 +653,8 @@ test("notifications: the bell shows unread, Review goes to Approvals, mark all r
   await mockApi(page, "populated");
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
+  // The bell lives in the floating sidebar; resting on the left edge opens it.
+  await page.mouse.move(4, 450);
   const bell = page.getByRole("button", { name: /Notifications/ });
   await expect(bell).toContainText("2");
   await bell.click();
@@ -750,11 +752,61 @@ test("phone: a tab bar with Today, Approvals, Tasks, Chat and More; More holds t
   await expect(page).toHaveURL(/\/notifications$/);
   await expect(sheet).toBeHidden();
   await expect(tabs.getByRole("button", { name: /^More/ })).toHaveClass(/active/);
-  // A tablet gets the icon rail; it follows the window back to the full sidebar.
+  // From 600px up the sidebar floats, hidden until the pointer rests on the left edge (D-080).
   await page.setViewportSize({ width: 768, height: 900 });
-  await expect(page.locator(".rk-side")).toHaveAttribute("data-rail", "true");
+  await expect(page.locator(".rk-side")).toHaveAttribute("data-open", "false");
+  await expect(page.locator(".rk-side")).toBeHidden();
+});
+
+test("floating sidebar: hidden by default, the edge peeks it, leaving closes it, Ctrl+B holds it", async ({
+  page,
+}) => {
+  await mockApi(page, "populated");
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(page.locator(".rk-side")).toHaveAttribute("data-rail", "false");
+  await page.goto("/");
+  const side = page.getByRole("navigation", { name: "Main" });
+  await expect(side).toBeHidden();
+  // Peek: the pointer on the left edge opens it, the pill marks Today, and no side line is drawn.
+  await page.mouse.move(4, 450);
+  await expect(side).toBeVisible();
+  const today = side.getByRole("link", { name: "Today" });
+  await expect(today).toHaveClass(/active/);
+  expect(await today.evaluate((el) => getComputedStyle(el).boxShadow)).toBe("none");
+  const pill = page.locator(".rk-side__pill");
+  await expect(pill).toHaveAttribute("data-shown", "true");
+  // Switching tabs while peeked keeps it open and slides the pill to the new link.
+  const before = await pill.boundingBox();
+  await side.getByRole("link", { name: /^Approvals/ }).click();
+  await expect(page).toHaveURL(/\/approvals$/);
+  await expect(side).toBeVisible();
+  await expect
+    .poll(async () => (await pill.boundingBox())?.y ?? 0)
+    .toBeGreaterThan((before?.y ?? 0) + 20);
+  // Leaving closes it.
+  await page.mouse.move(900, 450);
+  await expect(side).toBeHidden();
+  // Ctrl+B holds it open with focus on the first link; Esc closes it and returns focus to the edge.
+  await page.keyboard.press("Control+b");
+  await expect(side).toBeVisible();
+  await expect(side.getByRole("link", { name: "Today" })).toBeFocused();
+  await page.mouse.move(900, 300);
+  await page.waitForTimeout(500);
+  await expect(side).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(side).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open sidebar (Ctrl+B)" })).toBeFocused();
+  // A held sidebar closes after a navigation.
+  await page.keyboard.press("Enter");
+  await expect(side).toBeVisible();
+  await side.getByRole("link", { name: "Tasks" }).click();
+  await expect(page).toHaveURL(/\/tasks$/);
+  await expect(side).toBeHidden();
+  const problems: string[] = [];
+  await check(page, "floating sidebar closed", problems);
+  await page.keyboard.press("Control+b");
+  await expect(side).toBeVisible();
+  await check(page, "floating sidebar open", problems);
+  expect(problems).toEqual([]);
 });
 
 test("phone: a high-risk approval is held to approve; a tap opens the confirm step", async ({

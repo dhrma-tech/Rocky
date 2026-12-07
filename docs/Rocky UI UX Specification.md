@@ -154,7 +154,7 @@ Weights are 400, 500 and 600 only. Serif never appears in controls, tables or ch
 
 ### App shell (applies to screens 4 to 20)
 
-Desktop: a collapsible left sidebar (240px, collapses to a 64px icon rail), a main area, and an optional right work pane (420–560px). Sidebar groups: **Today**, **Approvals** (count badge), **Projects**, **Tasks**; then **Library**: Memory, Files, Integrations; footer: Notifications, Help, Settings, profile. A command palette (Ctrl/Cmd+K) reaches everything. Rocky's pebble and a state chip sit at the top of the sidebar so the agent's state is visible on every screen.
+Desktop: a floating left sidebar (240px), hidden until the pointer rests on the left edge or Ctrl/Cmd+B opens it (D-080), a full-width main area, and an optional right work pane (420–560px). Sidebar groups: **Today**, **Approvals** (count badge), **Projects**, **Tasks**; then **Library**: Memory, Files, Integrations; footer: Notifications, Help, Settings, profile. A command palette (Ctrl/Cmd+K) reaches everything. Rocky's pebble and a state chip sit at the top of the sidebar; while it is hidden, a dot at the left edge shows approvals waiting.
 
 ### 1. Landing page
 
@@ -566,7 +566,7 @@ Colours, type, spacing, radius and motion are in the tokens section. This sectio
 | Breakpoints | xs under 600 · sm 600–899 · md 900–1199 · lg 1200–1599 · xl 1600 and up |
 | Grid | 12 columns; gutter 16px (24px from lg); page margin 16 / 24 / 32px at xs / md / lg |
 | Containers | Reading 720px (chat, articles) · Content 960px (forms, settings) · Dashboard main 760px plus 320px side · Landing 1120px · App shell is fluid |
-| Shell | Sidebar 240px (rail 64px) · work pane 420–560px, resizable, remembered per project |
+| Shell | Floating sidebar 240px, hidden at rest · work pane 420–560px, resizable, remembered per project |
 | Rule | Below 900px the work pane and side column become sheets or stacked sections; below 600px the sidebar becomes a bottom tab bar |
 
 ### Controls and inputs
@@ -585,7 +585,7 @@ Colours, type, spacing, radius and motion are in the tokens section. This sectio
 
 | Component | Spec | Use when | Don't use when |
 | --- | --- | --- | --- |
-| Sidebar | 240px, collapsible to a 64px rail with tooltips; groups: primary, Library, footer; badge counts for Approvals | Top-level destinations (7 to 9 items) | Page-level filters; more than 9 destinations |
+| Sidebar | 240px, floating, hidden until the left edge is hovered or Ctrl/Cmd+B; the active link is a sliding pill; groups: primary, Library, footer; badge counts for Approvals | Top-level destinations (7 to 9 items) | Page-level filters; more than 9 destinations |
 | Top bar / breadcrumb | Project switcher and title; right side holds the Rocky status chip | Showing where you are within a project | Repeating the sidebar |
 | Card | Surface fill, hairline border, radius 20, shadow-1 | A self-contained object (task, project, integration) | Grouping unrelated fields (use a section); nesting more than one level |
 | Modal | Radius 28, max 480px, focus trapped, Esc closes, primary button last | A short decision that blocks progress (confirm delete) | Forms with more than four fields; anything the user may need to look away from (use a drawer) |
